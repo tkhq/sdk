@@ -470,6 +470,14 @@ At the moment, withdrawal requests are leaking test funds into the BTC wallet ${
   );
 });
 
+describe("TurnkeySparkWallet constructor", () => {
+  it("should throw if the signer is not a TurnkeySparkSigner", async () => {
+    await expect(
+      createSparkWallet({} as TurnkeySparkSigner),
+    ).rejects.toThrowErrorMatchingSnapshot();
+  });
+});
+
 /**
  * Helper function that waits for a particular transfer to be claimed by the wallet
  *
