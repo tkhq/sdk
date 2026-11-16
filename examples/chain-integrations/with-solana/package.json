@@ -14,6 +14,7 @@
     "add-signature": "pnpm tsx src/addSignature.ts",
     "broadcast": "pnpm tsx src/broadcast.ts",
     "generate-keys": "pnpm tsx src/generateKeys.ts",
+    "spl-transfer": "pnpm tsx src/splTransfer.ts",
     "clean": "rimraf ./dist ./.cache",
     "typecheck": "tsc --noEmit"
   },
