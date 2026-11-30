@@ -19,6 +19,11 @@ describe("Wallet stamper tests", () => {
 
     const client = new TurnkeyClient({ baseUrl: BASE_URL }, walletStamper);
 
+    console.log("Printing safe env vars for sanity checking:", {
+      organizationId: ORGANIZATION_ID,
+      baseUrl: BASE_URL,
+    });
+
     const { wallets } =
       (await client.getWallets({
         organizationId: ORGANIZATION_ID,
