@@ -7,7 +7,6 @@ import {
   TurnkeyRequestError,
   type TActivityResponse,
   type v1ExportSecretsRequest,
-  type v1InitImportSecretsResult,
 } from "@turnkey/sdk-types";
 import {
   computeActivityFingerprint,
@@ -161,22 +160,11 @@ export class TurnkeyApiClient extends TurnkeyServerClient {
   importSecret = async (params: ImportSecretParams): Promise<string> => {
     const organizationId = params.organizationId ?? this.config.organizationId;
 
-    // `init_import_secrets` is still marked INTERNAL in the public API proto,
-    // so no client method is generated for it yet. Use the raw command helper
-    // until the RPC goes EXTERNAL and the swagger is re-synced.
-    const initResult = (await this.command(
-      "/public/v1/submit/init_import_secrets",
-      {
-        type: "ACTIVITY_TYPE_INIT_IMPORT_SECRETS",
-        timestampMs: String(Date.now()),
-        organizationId,
-        parameters: {
-          encryptionSuite: TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V2,
-          numSecrets: 1,
-        },
-      },
-      "initImportSecretsResult",
-    )) as v1InitImportSecretsResult;
+    const initResult = await this.initImportSecrets({
+      organizationId,
+      encryptionSuite: TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V2,
+      numSecrets: 1,
+    });
 
     const ingressTargetBundle = initResult.enclaveTargetMessages?.[0];
     if (!ingressTargetBundle) {
