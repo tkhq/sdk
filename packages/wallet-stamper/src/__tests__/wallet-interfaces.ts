@@ -5,10 +5,13 @@ import { type SolanaWalletInterface, WalletType } from "../types";
 import nacl from "tweetnacl";
 import { SOLANA_PRIVATE_KEY } from "./constants";
 
-// Mock Solana wallet
+// Mock Solana wallet. If you don't give it a key pair, it falls back to the one in `constants.ts`.
 export class MockSolanaWallet implements SolanaWalletInterface {
-  keypair = Keypair.fromSecretKey(SOLANA_PRIVATE_KEY);
   type: WalletType.Solana = WalletType.Solana;
+
+  constructor(
+    readonly keypair: Keypair = Keypair.fromSecretKey(SOLANA_PRIVATE_KEY),
+  ) {}
 
   async signMessage(message: string): Promise<string> {
     const messageBytes = decodeUTF8(message);

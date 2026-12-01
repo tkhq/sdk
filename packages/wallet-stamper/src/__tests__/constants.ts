@@ -1,46 +1,27 @@
-import type { UUID } from "crypto";
-import "dotenv/config";
+// Note: consider these keys as test-only. Do not use in production settings.
+// For our purposes, we use these as ephemeral (temporary) keys just for some of
+// the unit tests in this repo. Again, do not use as long-lived credentials.
 
-declare global {
-  namespace NodeJS {
-    interface ProcessEnv {
-      SUB_ORGANIZATION_ID: UUID;
-      ORGANIZATION_ID: UUID;
-      BASE_URL: string;
-    }
-  }
-}
-
-// Solana Keys
+// Solana keys
 export const SOLANA_PRIVATE_KEY = Uint8Array.from([
-  54, 134, 140, 93, 245, 84, 88, 28, 70, 88, 146, 41, 96, 249, 255, 68, 174,
-  234, 116, 222, 171, 251, 197, 90, 154, 57, 160, 9, 139, 77, 42, 175, 84, 219,
-  243, 0, 102, 22, 193, 175, 174, 193, 235, 206, 170, 34, 164, 136, 177, 133,
-  107, 252, 123, 4, 83, 165, 63, 176, 151, 221, 105, 250, 100, 229,
+  211, 210, 189, 88, 227, 24, 212, 180, 118, 221, 163, 26, 10, 113, 98, 68, 251,
+  128, 66, 133, 33, 72, 32, 199, 174, 34, 92, 252, 55, 89, 116, 49, 20, 121,
+  240, 144, 55, 152, 6, 126, 192, 16, 88, 199, 71, 154, 99, 176, 97, 136, 104,
+  215, 241, 127, 52, 227, 16, 2, 34, 191, 212, 5, 246, 127,
 ]);
 
-export const SOLANA_PUBLIC_KEY = "6iFmi3WEaTEvduaf4gGK13Wy6GvtWv5PYYjvj13ZMitt";
-
 export const SOLANA_PUBLIC_KEY_DECODED =
-  "54dbf3006616c1afaec1ebceaa22a488b1856bfc7b0453a53fb097dd69fa64e5";
+  "1479f0903798067ec01058c7479a63b0618868d7f17f34e3100222bfd405f67f";
 
-// Ethereum Keys
-export const ETHEREUM_PUBLIC_KEY =
-  "0x048318535b54105d4a7aae60c08fc45f9687181b4fdfc625bd1a753fa7397fed753547f11ca8696646f2f3acb08e31016afac23e630c5d11f59f61fef57b0d2aa5";
-
+// Ethereum keys
 export const ETHEREUM_PRIVATE_KEY =
-  "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+  "0x2396567365fbb1d936f80412ed0fe36d0ef3d99321322c6bfadde9ffbf79b6c3";
 
-// Expected compressed public key associated with SUB_ORGANIZATION_ID
 export const EXPECTED_COMPRESSED_PUBLIC_KEY =
-  "038318535b54105d4a7aae60c08fc45f9687181b4fdfc625bd1a753fa7397fed75";
+  "02e5bcaaee8ed71402301af55cb1b3c8ab775d972572f227cf93584db181b7118d";
 
-// Expected signatures over the message "MESSAGE"
+// Expected signatures over the message `"MESSAGE"`
 export const EXPECTED_SIGNATURE =
-  "0x487cdb8a88f2f4044b701cbb116075c4cabe5fe4657a6358b395c0aab70694db3453a8057e442bd1aff0ecabe8a82c831f0edd7f2158b7c1feb3de9b1f20309b1c";
+  "0x7c2146540d271994379935719f7b62379b1195ccecc6d72ecb1260350885574d533bab33b8aa8c06831023cf71b26525e18375fe496ee4ccbdd63658e44245981c";
 export const EXPECTED_DER_SIGNATURE =
-  "30440220487cdb8a88f2f4044b701cbb116075c4cabe5fe4657a6358b395c0aab70694db02203453a8057e442bd1aff0ecabe8a82c831f0edd7f2158b7c1feb3de9b1f20309b";
-
-// Environment variables
-export const ORGANIZATION_ID = process.env.ORGANIZATION_ID;
-export const BASE_URL = process.env.BASE_URL;
+  "304402207c2146540d271994379935719f7b62379b1195ccecc6d72ecb1260350885574d0220533bab33b8aa8c06831023cf71b26525e18375fe496ee4ccbdd63658e4424598";
