@@ -1,6 +1,10 @@
 import { test, expect, describe } from "@jest/globals";
-import { uint8ArrayFromHexString } from "@turnkey/encoding";
+import {
+  uint8ArrayFromHexString,
+  uint8ArrayToHexString,
+} from "@turnkey/encoding";
 import { p256 } from "@noble/curves/p256";
+import { secp256k1 } from "@noble/curves/secp256k1";
 import { sha256 } from "@noble/hashes/sha256";
 import {
   getPublicKey,
@@ -17,6 +21,7 @@ import {
   verifySessionJwtSignature,
   verifyOtpVerificationToken,
   fromDerSignature,
+  toDerSignature,
   computeActivityFingerprint,
 } from "../";
 
@@ -401,6 +406,62 @@ describe("Turnkey Crypto Primitives", () => {
         /invalid tag for s/,
       );
     });
+  });
+});
+
+describe("toDerSignature", () => {
+  // Expected values come from `@noble/curves` `secp256k1.Signature.toDERHex()`
+  const s = "3453a8057e442bd1aff0ecabe8a82c831f0edd7f2158b7c1feb3de9b1f20309b";
+  const vectors = [
+    {
+      name: "normal r and s",
+      raw:
+        "487cdb8a88f2f4044b701cbb116075c4cabe5fe4657a6358b395c0aab70694db" + s,
+      der:
+        "30440220487cdb8a88f2f4044b701cbb116075c4cabe5fe4657a6358b395c0aab70694db0220" +
+        s,
+    },
+    {
+      name: "r starts with 00 7f",
+      raw: "007f" + "11".repeat(30) + s,
+      der: "3043021f7f" + "11".repeat(30) + "0220" + s,
+    },
+    {
+      name: "r starts with 00 00 01",
+      raw: "000001" + "22".repeat(29) + s,
+      der: "3042021e01" + "22".repeat(29) + "0220" + s,
+    },
+    {
+      name: "s starts with 00 7f",
+      raw:
+        "487cdb8a88f2f4044b701cbb116075c4cabe5fe4657a6358b395c0aab70694db" +
+        "007f" +
+        "33".repeat(30),
+      der:
+        "30430220487cdb8a88f2f4044b701cbb116075c4cabe5fe4657a6358b395c0aab70694db021f7f" +
+        "33".repeat(30),
+    },
+    {
+      name: "r starts with 80",
+      raw: "80" + "44".repeat(31) + s,
+      der: "304502210080" + "44".repeat(31) + "0220" + s,
+    },
+    {
+      name: "r starts with 00 80",
+      raw: "0080" + "55".repeat(30) + s,
+      der: "304402200080" + "55".repeat(30) + "0220" + s,
+    },
+  ];
+
+  test.each(vectors)("encodes minimal DER: $name", ({ raw, der }) => {
+    expect(toDerSignature(raw)).toBe(der);
+    expect(secp256k1.Signature.fromDER(der).toDERHex()).toBe(der);
+    expect(uint8ArrayToHexString(fromDerSignature(der))).toBe(raw);
+  });
+
+  test("ignores a trailing recovery byte", () => {
+    const { raw, der } = vectors[1]!;
+    expect(toDerSignature(raw + "1b")).toBe(der);
   });
 });
 
