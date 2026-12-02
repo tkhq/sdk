@@ -56,8 +56,8 @@
     "cbor-js": "0.1.0"
   },
   "devDependencies": {
-    "@types/cbor-js": "^0.1.1",
-    "@types/jest": "^29.5.3",
+    "@types/cbor-js": "0.1.1",
+    "@types/jest": "29.5.14",
     "jest": "29.7.0"
   }
 }

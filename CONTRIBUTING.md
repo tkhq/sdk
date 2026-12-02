@@ -41,3 +41,9 @@ Finally, install dependencies and compile source code:
 $ pnpm install -r
 $ pnpm run -w build-all
 ```
+
+## Dependencies
+
+Pin every dependency to an exact version in `package.json` (e.g. `"viem": "2.37.5"`). Do not use ranges such as `^` or `~`, including when bumping an existing dependency or adding a new one. This applies to `dependencies`, `devDependencies` and `optionalDependencies`. `peerDependencies` are the exception and should remain ranges.
+
+When adding or bumping a dependency, use `pnpm add --save-exact <pkg>@<version>` (or edit `package.json` by hand) and commit the updated `pnpm-lock.yaml`.

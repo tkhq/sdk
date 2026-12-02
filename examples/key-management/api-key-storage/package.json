@@ -10,6 +10,6 @@
   "dependencies": {
     "@turnkey/crypto": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
-    "dotenv": "^16.0.3"
+    "dotenv": "16.6.1"
   }
 }

@@ -9,13 +9,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@safe-global/protocol-kit": "~3.0.1",
-    "@safe-global/types-kit": "~3.1.0",
+    "@safe-global/protocol-kit": "3.0.2",
+    "@safe-global/types-kit": "3.1.0",
     "@turnkey/api-key-stamper": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
     "@turnkey/ethers": "workspace:*",
     "@turnkey/http": "workspace:*",
-    "dotenv": "^16.0.3",
-    "ethers": "^6.10.0"
+    "dotenv": "16.0.3",
+    "ethers": "6.15.0"
   }
 }

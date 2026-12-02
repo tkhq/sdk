@@ -16,13 +16,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@solana/spl-token": "^0.4.9",
-    "@solana/web3.js": "^1.95.8",
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.98.4",
     "@turnkey/sdk-server": "workspace:*",
     "@turnkey/solana": "workspace:*",
     "@turnkey/viem": "workspace:*",
-    "dotenv": "^16.0.3",
-    "viem": "^2.24.2"
+    "dotenv": "16.6.1",
+    "viem": "2.44.0"
   },
   "devDependencies": {
     "typescript": "5.4.3"

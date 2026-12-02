@@ -15,7 +15,7 @@
   "dependencies": {
     "@turnkey/ethers": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
-    "dotenv": "^16.0.3",
-    "ethers": "^6.10.0"
+    "dotenv": "16.0.3",
+    "ethers": "6.15.0"
   }
 }

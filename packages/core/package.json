@@ -42,18 +42,18 @@
     "@turnkey/http": "workspace:*",
     "@turnkey/sdk-types": "workspace:*",
     "@turnkey/webauthn-stamper": "workspace:*",
-    "@wallet-standard/app": "^1.1.0",
-    "@wallet-standard/base": "^1.1.0",
-    "@walletconnect/sign-client": "^2.23.6",
-    "@walletconnect/types": "^2.23.0",
-    "cross-fetch": "^3.1.5",
-    "ethers": "^6.10.0",
+    "@wallet-standard/app": "1.1.0",
+    "@wallet-standard/base": "1.1.0",
+    "@walletconnect/sign-client": "2.23.6",
+    "@walletconnect/types": "2.23.0",
+    "cross-fetch": "3.2.0",
+    "ethers": "6.15.0",
     "jwt-decode": "4.0.0",
-    "uuid": "^11.1.1",
+    "uuid": "11.1.1",
     "viem": "2.57.10"
   },
   "devDependencies": {
-    "glob": "^8.0.3",
+    "glob": "13.0.0",
     "typescript": "5.4.3"
   },
   "peerDependencies": {

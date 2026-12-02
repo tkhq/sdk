@@ -59,6 +59,6 @@ services:
     depends_on:
       sandbox:
         condition: service_healthy
-    image: alpine/curl:8.20.0
+    image: alpine/curl:8.20.0@sha256:94e16c727ef767dab178bef606f2616c26a5bc16f94c01307b6c8aa74a8eac84
     entrypoint: curl
     command: ["-sSf", "http://sandbox:6864/docs/openapi"]

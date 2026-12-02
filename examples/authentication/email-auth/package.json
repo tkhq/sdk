@@ -15,17 +15,17 @@
     "@types/node": "20.3.1",
     "@types/react": "18.2.14",
     "@types/react-dom": "18.2.6",
-    "axios": "^1.13.5",
-    "encoding": "^0.1.13",
+    "axios": "1.20.0",
+    "encoding": "0.1.13",
     "eslint": "8.56.0",
     "eslint-config-next": "15.5.18",
-    "esm": "^3.2.25",
-    "install": "^0.13.0",
+    "esm": "3.2.25",
+    "install": "0.13.0",
     "next": "15.5.18",
-    "npm": "^9.7.2",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-hook-form": "^7.45.1"
+    "npm": "9.9.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-hook-form": "7.62.0"
   },
   "devDependencies": {
     "typescript": "5.4.3"

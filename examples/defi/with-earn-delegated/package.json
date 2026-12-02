@@ -17,8 +17,8 @@
     "@solana/web3.js": "1.98.4",
     "@turnkey/crypto": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
-    "dotenv": "^16.0.3",
-    "viem": "^2.24.2"
+    "dotenv": "16.6.1",
+    "viem": "2.57.10"
   },
   "devDependencies": {
     "typescript": "5.4.3"

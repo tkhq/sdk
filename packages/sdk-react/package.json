@@ -50,24 +50,24 @@
     "prepublishOnly": "pnpm run clean && pnpm run build"
   },
   "dependencies": {
-    "@emotion/react": "^11.13.3",
-    "@emotion/styled": "^11.13.0",
-    "@icons-pack/react-simple-icons": "^10.1.0",
-    "@mui/icons-material": "^6.1.5",
-    "@mui/material": "^6.1.5",
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.1",
+    "@icons-pack/react-simple-icons": "10.2.0",
+    "@mui/icons-material": "6.5.0",
+    "@mui/material": "6.5.0",
     "@noble/hashes": "1.4.0",
-    "@react-oauth/google": "^0.12.1",
+    "@react-oauth/google": "0.12.2",
     "@turnkey/crypto": "workspace:*",
     "@turnkey/encoding": "workspace:*",
     "@turnkey/sdk-browser": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
     "@turnkey/sdk-types": "workspace:*",
     "@turnkey/wallet-stamper": "workspace:*",
-    "jwt-decode": "^4.0.0",
-    "libphonenumber-js": "^1.11.14",
-    "react-apple-login": "^1.1.6",
-    "react-international-phone": "^4.3.0",
-    "usehooks-ts": "^3.1.1"
+    "jwt-decode": "4.0.0",
+    "libphonenumber-js": "1.12.15",
+    "react-apple-login": "1.1.6",
+    "react-international-phone": "4.6.0",
+    "usehooks-ts": "3.1.1"
   },
   "peerDependencies": {
     "@types/react": ">=18.2.75 <20",
@@ -81,8 +81,8 @@
   "devDependencies": {
     "@types/react": "18.3.24",
     "@types/react-dom": "18.2.6",
-    "postcss-import": "^16.1.0",
-    "react": "^18.2.0",
+    "postcss-import": "16.1.1",
+    "react": "18.3.1",
     "typescript": "5.4.3"
   },
   "engines": {

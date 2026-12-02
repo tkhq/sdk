@@ -15,8 +15,8 @@
   "dependencies": {
     "@turnkey/sdk-server": "workspace:*",
     "@turnkey/viem": "workspace:*",
-    "dotenv": "^16.0.3",
-    "viem": "^2.24.2"
+    "dotenv": "16.0.3",
+    "viem": "2.37.5"
   },
   "devDependencies": {
     "typescript": "5.4.3"

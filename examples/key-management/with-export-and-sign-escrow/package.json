@@ -10,22 +10,22 @@
   },
   "dependencies": {
     "next": "15.5.18",
-    "@solana/web3.js": "^1.95.8",
+    "@solana/web3.js": "1.98.4",
     "@turnkey/sdk-types": "workspace:*",
-    "tweetnacl": "^1.0.3",
+    "tweetnacl": "1.0.3",
     "@turnkey/iframe-stamper": "workspace:*",
     "@turnkey/react-wallet-kit": "workspace:*",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/node": "20.3.1",
     "@types/react": "18.2.14",
     "@types/react-dom": "18.2.6",
-    "eslint": "^9",
+    "eslint": "9.35.0",
     "eslint-config-next": "15.5.18",
-    "tailwindcss": "^4",
+    "tailwindcss": "4.1.13",
     "typescript": "5.4.3"
   }
 }
