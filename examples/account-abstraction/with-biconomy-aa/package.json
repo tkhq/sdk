@@ -22,7 +22,8 @@
     "viem": "^2.24.2"
   },
   "devDependencies": {
-    "@types/prompts": "^2.4.2"
+    "@types/prompts": "^2.4.2",
+    "typescript": "5.4.3"
   },
   "peerDependencies": {
     "viem": "2.24.2"

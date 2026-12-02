@@ -18,6 +18,7 @@
     "viem": "2.38.0"
   },
   "devDependencies": {
-    "@types/prompts": "^2.4.2"
+    "@types/prompts": "^2.4.2",
+    "typescript": "5.4.3"
   }
 }

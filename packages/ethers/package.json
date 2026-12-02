@@ -67,7 +67,8 @@
     "@typechain/hardhat": "^9.1.0",
     "ethers": "^6.10.0",
     "hardhat": "^2.19.4",
-    "typechain": "^8.3.2"
+    "typechain": "^8.3.2",
+    "typescript": "5.4.3"
   },
   "engines": {
     "node": ">=18.0.0"
