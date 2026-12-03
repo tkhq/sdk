@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@noble/hashes": "1.4.0",
-    "@react-oauth/google": "^0.12.1",
+    "@react-oauth/google": "0.12.2",
     "@turnkey/core": "workspace:*",
     "@turnkey/react-wallet-kit": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
@@ -20,14 +20,14 @@
     "react-dom": "19.1.0"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
+    "@eslint/eslintrc": "3.3.1",
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/node": "20.3.1",
+    "@types/react": "19.2.4",
+    "@types/react-dom": "19.1.11",
+    "eslint": "9.35.0",
     "eslint-config-next": "15.5.18",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "tailwindcss": "4.1.13",
+    "typescript": "5.4.3"
   }
 }

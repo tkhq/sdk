@@ -10,15 +10,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "^13.3.0",
+    "@stellar/stellar-sdk": "13.3.0",
     "@turnkey/react-wallet-kit": "workspace:*",
     "@turnkey/sdk-types": "workspace:*",
-    "@tailwindcss/postcss": "^4.1.10",
+    "@tailwindcss/postcss": "4.1.13",
     "next": "15.5.18",
-    "postcss": ">=8.5.10",
+    "postcss": "8.5.23",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "tailwindcss": "^4.1.11"
+    "tailwindcss": "4.1.13"
   },
   "devDependencies": {
     "@types/node": "20.3.1",

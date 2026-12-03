@@ -9,9 +9,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@meshsdk/core": "^1.9.1",
-    "@meshsdk/core-cst": "^1.9.1",
-    "@noble/hashes": "^1.8.0",
+    "@meshsdk/core": "1.9.1",
+    "@meshsdk/core-cst": "1.9.1",
+    "@noble/hashes": "1.8.0",
     "@turnkey/sdk-server": "workspace:*",
     "dotenv": "16.0.3",
     "path": "0.12.7"

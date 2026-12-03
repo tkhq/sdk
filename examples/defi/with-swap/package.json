@@ -9,11 +9,11 @@
   },
   "dependencies": {
     "@turnkey/sdk-server": "workspace:*",
-    "dotenv": "^16.0.3",
-    "prompts": "^2.4.2"
+    "dotenv": "16.6.1",
+    "prompts": "2.4.2"
   },
   "devDependencies": {
-    "@types/prompts": "^2.4.2",
+    "@types/prompts": "2.4.9",
     "typescript": "5.4.3"
   }
 }

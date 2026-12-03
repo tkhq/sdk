@@ -43,10 +43,10 @@
     "viem"
   ],
   "dependencies": {
-    "viem": "^2.34.0"
+    "viem": "2.38.0"
   },
   "devDependencies": {
-    "@types/node": "^24.6.2",
+    "@types/node": "24.7.1",
     "@turnkey/sdk-server": "workspace:*",
     "typescript": "5.4.3"
   },

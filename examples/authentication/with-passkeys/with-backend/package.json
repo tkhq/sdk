@@ -23,7 +23,7 @@
     "eslint": "8.56.0",
     "eslint-config-next": "15.5.18",
     "viem": "2.34.0",
-    "@solana/web3.js": "^1.95.8",
+    "@solana/web3.js": "1.98.4",
     "@tailwindcss/postcss": "4.1.13",
     "tailwindcss": "4.1.13"
   }
