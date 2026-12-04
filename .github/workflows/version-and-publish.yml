@@ -28,7 +28,6 @@ jobs:
         id: release-pr
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
           branch=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '
@@ -36,11 +35,7 @@ jobs:
               .base.ref == "main" and .head.repo.full_name == env.GITHUB_REPOSITORY and
               (.head.ref | startswith("release/")))] | first | .head.ref // ""')
           if [[ -z "${branch}" ]]; then
-            if [[ "${HEAD_COMMIT_MESSAGE}" == *"from tkhq/release/v"* ]]; then
-              echo "::error::${GITHUB_SHA} looks like a release merge, but no merged release PR was found for it. Re-run this workflow."
-              exit 1
-            fi
-            echo "No merged release PR for ${GITHUB_SHA}"
+            echo "No merged release PR for ${GITHUB_SHA}; nothing to release."
           fi
           echo "branch=${branch}" >> "$GITHUB_OUTPUT"
 

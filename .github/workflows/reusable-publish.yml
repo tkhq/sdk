@@ -51,7 +51,7 @@ jobs:
     needs: [test-pre-prod, test-prod]
     runs-on:
       group: package-deploy
-    environment: production # deploys only from protected branches
+    environment: production # Deploys only from protected branches (currently `main`).
     permissions:
       contents: read
       id-token: write
