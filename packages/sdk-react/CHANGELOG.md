@@ -1,5 +1,18 @@
 # @turnkey/sdk-react
 
+## 6.0.20
+
+### Patch Changes
+
+- [#1682](https://github.com/tkhq/sdk/pull/1682) [`81c242a`](https://github.com/tkhq/sdk/commit/81c242a5d9ec8ffc42b5d8923cd51ba741406eca) Author [@mssabr01](https://github.com/mssabr01) - Pinned dependencies
+
+- Updated dependencies [[`81c242a`](https://github.com/tkhq/sdk/commit/81c242a5d9ec8ffc42b5d8923cd51ba741406eca), [`f51f973`](https://github.com/tkhq/sdk/commit/f51f973acbe765da1f9e272b8d95ed6a56a733b4)]:
+  - @turnkey/wallet-stamper@1.1.33
+  - @turnkey/sdk-browser@8.10.0
+  - @turnkey/sdk-server@8.12.0
+  - @turnkey/crypto@2.15.0
+  - @turnkey/sdk-types@1.14.0
+
 ## 6.0.19
 
 ### Patch Changes

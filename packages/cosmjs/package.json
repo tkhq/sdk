@@ -1,6 +1,6 @@
 {
   "name": "@turnkey/cosmjs",
-  "version": "0.8.53",
+  "version": "0.8.54",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "exports": {
