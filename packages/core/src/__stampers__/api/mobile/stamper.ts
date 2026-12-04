@@ -28,8 +28,21 @@ export class ReactNativeKeychainStamper implements ApiKeyStamperBase {
     return `${TURNKEY_KEY_PREFIX}${publicKeyHex}`;
   }
 
+  // On iOS, listing every generic password in the app shows a Face ID / Touch ID
+  // prompt if the app stores its own biometric-protected items. `skipUIAuth` skips
+  // those items instead. Turnkey key pairs are stored without access control, so
+  // they are still returned. `skipUIAuth` was added in react-native-keychain 10.0.0:
+  // older versions drop the argument (the prompt still appears there), and their
+  // types declare no parameters, hence the cast
+  private getAllGenericPasswordServices(): Promise<string[]> {
+    const getAll = Keychain.getAllGenericPasswordServices as (options?: {
+      skipUIAuth?: boolean;
+    }) => Promise<string[]>;
+    return getAll({ skipUIAuth: true });
+  }
+
   async listKeyPairs(): Promise<string[]> {
-    const allServices = await Keychain.getAllGenericPasswordServices();
+    const allServices = await this.getAllGenericPasswordServices();
     return allServices
       .filter((service: string) => service.startsWith(TURNKEY_KEY_PREFIX))
       .map((service: string) => service.slice(TURNKEY_KEY_PREFIX.length));
