@@ -1,5 +1,14 @@
 # @turnkey/api-key-stamper
 
+## 0.6.21
+
+### Patch Changes
+
+- [#1682](https://github.com/tkhq/sdk/pull/1682) [`81c242a`](https://github.com/tkhq/sdk/commit/81c242a5d9ec8ffc42b5d8923cd51ba741406eca) Author [@mssabr01](https://github.com/mssabr01) - Pinned dependencies
+
+- Updated dependencies [[`81c242a`](https://github.com/tkhq/sdk/commit/81c242a5d9ec8ffc42b5d8923cd51ba741406eca), [`f51f973`](https://github.com/tkhq/sdk/commit/f51f973acbe765da1f9e272b8d95ed6a56a733b4)]:
+  - @turnkey/crypto@2.15.0
+
 ## 0.6.20
 
 ### Patch Changes

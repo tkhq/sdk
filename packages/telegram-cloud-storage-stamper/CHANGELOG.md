@@ -1,5 +1,14 @@
 # @turnkey/telegram-cloud-storage-stamper
 
+## 2.1.22
+
+### Patch Changes
+
+- [#1682](https://github.com/tkhq/sdk/pull/1682) [`81c242a`](https://github.com/tkhq/sdk/commit/81c242a5d9ec8ffc42b5d8923cd51ba741406eca) Author [@mssabr01](https://github.com/mssabr01) - Pinned dependencies
+
+- Updated dependencies [[`81c242a`](https://github.com/tkhq/sdk/commit/81c242a5d9ec8ffc42b5d8923cd51ba741406eca)]:
+  - @turnkey/api-key-stamper@0.6.21
+
 ## 2.1.21
 
 ### Patch Changes
