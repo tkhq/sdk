@@ -18,6 +18,8 @@ import type { LightningReceiveRequest } from "@buildonspark/spark-sdk/dist/types
 
 export class TurnkeySparkWallet extends SparkWallet {
   constructor(options?: ConfigOptions, signerArg?: SparkSigner) {
+    assertTurnkeySigner(signerArg);
+
     super(options, signerArg);
 
     this.transferService = new TurnkeyTransferService(
@@ -127,3 +129,9 @@ export class TurnkeySparkWallet extends SparkWallet {
     return (this as any).logging as LoggingService | undefined;
   }
 }
+
+const assertTurnkeySigner = (signer: SparkSigner | undefined) => {
+  if (!(signer as TurnkeySparkSigner)?.isTurnkeySparkSigner?.()) {
+    throw new Error("The provided signer is not a TurnkeySparkSigner.");
+  }
+};
