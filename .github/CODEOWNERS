@@ -1,0 +1,14 @@
+# CI workflows, composite actions, and the scripts they run.
+/.github/workflows/ @tkhq/dependency-reviewers
+/.github/actions/ @tkhq/dependency-reviewers
+/.github/scripts/ @tkhq/dependency-reviewers
+
+# Release and build config that CI runs: changesets, npm and Node.js
+# settings, and the pnpm workspace and turbo pipeline.
+/.changeset/config.json @tkhq/dependency-reviewers
+/.changeset/custom-changelog.js @tkhq/dependency-reviewers
+/.npmrc @tkhq/dependency-reviewers
+/.npmrc.ci @tkhq/dependency-reviewers
+/.nvmrc @tkhq/dependency-reviewers
+/pnpm-workspace.yaml @tkhq/dependency-reviewers
+/turbo.json @tkhq/dependency-reviewers

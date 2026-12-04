@@ -9,10 +9,7 @@ on:
         type: string
 
 permissions:
-  actions: write
-  contents: write
-  packages: write
-  id-token: write
+  contents: read
 
 env:
   NODE_ENV: production
@@ -23,9 +20,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
 
       - name: Check version that "${{ inputs.version }}" matches expected format vXXXX.XX.X
-        run: ./.github/scripts/check-version.sh "${{ inputs.version }}"
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./.github/scripts/check-version.sh "$VERSION"
 
   build:
     name: Build
@@ -50,13 +51,17 @@ jobs:
     needs: [test-pre-prod, test-prod]
     runs-on:
       group: package-deploy
-    environment: production # require manual approval for production deployments
+    environment: production # deploys only from protected branches
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0 # required for git tags and history
+          persist-credentials: false
 
       - name: Configure Git User
         run: |
@@ -96,11 +101,14 @@ jobs:
   publish-gh-release:
     runs-on: ubuntu-latest
     needs: [publish-npm]
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0 # required for git tags and history
+          persist-credentials: false
 
       - name: Download package dists
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
@@ -111,10 +119,25 @@ jobs:
       - name: Restore package dists
         run: ./.github/scripts/restore-package-dists.sh package-dists
 
+      # An existing `inputs.version` tag must point to `GITHUB_SHA`, the commit that was built and published.
+      - name: Check release tag
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if tag_sha=$(git rev-parse -q --verify "refs/tags/${VERSION}^{commit}"); then
+            if [[ "${tag_sha}" != "${GITHUB_SHA}" ]]; then
+              echo "::error::${VERSION} points to ${tag_sha}, not ${GITHUB_SHA}."
+              exit 1
+            fi
+          fi
+
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631 #v2.2.2
+        uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631 # v2.2.2
         with:
           tag_name: ${{ inputs.version }}
+          # Creates a missing tag at `GITHUB_SHA` instead of the default branch head.
+          target_commitish: ${{ github.sha }}
           name: Release ${{ inputs.version }}
           generate_release_notes: true
           draft: false
