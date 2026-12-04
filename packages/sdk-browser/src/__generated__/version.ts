@@ -1,1 +1,1 @@
-export const VERSION = "@turnkey/sdk-browser@8.9.0";
+export const VERSION = "@turnkey/sdk-browser@8.10.0";

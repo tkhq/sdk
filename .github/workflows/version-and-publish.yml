@@ -1,21 +1,19 @@
 name: Version and Publish
 
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches:
       - main
 
 permissions:
-  actions: write
-  contents: write
-  packages: write
-  id-token: write
+  contents: read
 
 jobs:
   version:
     runs-on: ubuntu-latest
-    if: github.event.pull_request.merged == true && startsWith(github.head_ref, 'release/')
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       version: ${{ steps.get-version.outputs.version }}
     steps:
@@ -23,23 +21,56 @@ jobs:
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0 # required for git tags and history
+          persist-credentials: false
+
+      # Finds the same-repo `release/*` PR into main whose merge commit is `GITHUB_SHA`.
+      - name: Find release PR
+        id: release-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '
+            [.[] | select(.merged_at and .merge_commit_sha == env.GITHUB_SHA and
+              .base.ref == "main" and .head.repo.full_name == env.GITHUB_REPOSITORY and
+              (.head.ref | startswith("release/")))] | first | .head.ref // ""')
+          if [[ -z "${branch}" ]]; then
+            echo "No merged release PR for ${GITHUB_SHA}; nothing to release."
+          fi
+          echo "branch=${branch}" >> "$GITHUB_OUTPUT"
 
       - name: Determine version
         id: get-version
+        if: steps.release-pr.outputs.branch != ''
+        env:
+          RELEASE_BRANCH: ${{ steps.release-pr.outputs.branch }}
         run: |
-          VERSION=$(./.github/scripts/get-version.sh "${{ github.head_ref }}")
+          VERSION=$(./.github/scripts/get-version.sh "$RELEASE_BRANCH")
           ./.github/scripts/check-version.sh "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # An existing `VERSION` tag must point to `GITHUB_SHA`, the commit that will be built and published.
+      - name: Check release tag
+        if: steps.get-version.outputs.version != ''
+        env:
+          VERSION: ${{ steps.get-version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if tag_sha=$(git rev-parse -q --verify "refs/tags/${VERSION}^{commit}"); then
+            if [[ "${tag_sha}" != "${GITHUB_SHA}" ]]; then
+              echo "::error::${VERSION} points to ${tag_sha}, not ${GITHUB_SHA}."
+              exit 1
+            fi
+          fi
 
   publish:
     name: Publish
     needs: version
+    if: needs.version.outputs.version != ''
     uses: ./.github/workflows/reusable-publish.yml
     secrets: inherit
     permissions:
-      actions: write
       contents: write
-      packages: write
       id-token: write
     with:
       version: ${{ needs.version.outputs.version }}

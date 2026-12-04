@@ -1,1 +1,1 @@
-export const VERSION = "@turnkey/http@6.9.0";
+export const VERSION = "@turnkey/http@6.10.0";

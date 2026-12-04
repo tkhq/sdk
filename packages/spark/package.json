@@ -1,6 +1,6 @@
 {
   "name": "@turnkey/spark",
-  "version": "0.3.21",
+  "version": "0.3.22",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "exports": {

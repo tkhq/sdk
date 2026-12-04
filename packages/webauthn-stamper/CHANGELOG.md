@@ -1,5 +1,11 @@
 # @turnkey/webauthn-stamper
 
+## 0.6.1
+
+### Patch Changes
+
+- [#1682](https://github.com/tkhq/sdk/pull/1682) [`81c242a`](https://github.com/tkhq/sdk/commit/81c242a5d9ec8ffc42b5d8923cd51ba741406eca) Author [@mssabr01](https://github.com/mssabr01) - Pinned dependencies
+
 ## 0.6.0
 
 ## 0.6.0-beta.0
