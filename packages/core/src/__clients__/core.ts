@@ -5641,35 +5641,43 @@ export class TurnkeyClient {
    * @returns A promise that resolves to the compact hex signature string.
    * @throws {TurnkeyError} If the API key stamper is not initialized or the key pair is not found.
    */
+  private signWithApiKeyQueue: Promise<unknown> = Promise.resolve();
+
   signWithApiKey = async (params: SignWithApiKeyParams): Promise<string> => {
     const { message, publicKey } = params;
 
-    let previousTemporaryKey: string | undefined;
+    const run = async (): Promise<string> => {
+      let previousTemporaryKey: string | undefined;
 
-    return withTurnkeyErrorHandling(
-      async () => {
-        if (!this.apiKeyStamper) {
-          throw new TurnkeyError(
-            "API Key Stamper is not initialized.",
-            TurnkeyErrorCodes.INTERNAL_ERROR,
-          );
-        }
+      return withTurnkeyErrorHandling(
+        async () => {
+          if (!this.apiKeyStamper) {
+            throw new TurnkeyError(
+              "API Key Stamper is not initialized.",
+              TurnkeyErrorCodes.INTERNAL_ERROR,
+            );
+          }
 
-        previousTemporaryKey = this.apiKeyStamper.getTemporaryPublicKey();
-        this.apiKeyStamper.setTemporaryPublicKey(publicKey);
+          previousTemporaryKey = this.apiKeyStamper.getTemporaryPublicKey();
+          this.apiKeyStamper.setTemporaryPublicKey(publicKey);
 
-        return await this.apiKeyStamper.sign(message, SignatureFormat.Raw);
-      },
-      {
-        errorMessage: "Failed to sign with API key",
-        errorCode: TurnkeyErrorCodes.INTERNAL_ERROR,
-      },
-      {
-        finallyFn: async () => {
-          this.apiKeyStamper?.setTemporaryPublicKey(previousTemporaryKey);
+          return await this.apiKeyStamper.sign(message, SignatureFormat.Raw);
         },
-      },
-    );
+        {
+          errorMessage: "Failed to sign with API key",
+          errorCode: TurnkeyErrorCodes.INTERNAL_ERROR,
+        },
+        {
+          finallyFn: async () => {
+            this.apiKeyStamper?.setTemporaryPublicKey(previousTemporaryKey);
+          },
+        },
+      );
+    };
+
+    const result = this.signWithApiKeyQueue.then(run, run);
+    this.signWithApiKeyQueue = result.catch(() => undefined);
+    return result;
   };
 
   /**
