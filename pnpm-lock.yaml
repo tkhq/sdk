@@ -3840,6 +3840,46 @@ importers:
         specifier: 16.6.1
         version: 16.6.1
 
+  examples/key-management/bunker-mode:
+    dependencies:
+      '@solana/web3.js':
+        specifier: 1.98.4
+        version: 1.98.4(bufferutil@4.0.9)(encoding@0.1.13)(typescript@5.4.3)(utf-8-validate@5.0.10)
+      '@turnkey/crypto':
+        specifier: workspace:*
+        version: link:../../../packages/crypto
+      '@turnkey/sdk-server':
+        specifier: workspace:*
+        version: link:../../../packages/sdk-server
+      bip32:
+        specifier: 4.0.0
+        version: 4.0.0
+      bitcoinjs-lib:
+        specifier: '>=6.1.8'
+        version: 6.1.8
+      dotenv:
+        specifier: 16.0.3
+        version: 16.0.3
+      ecpair:
+        specifier: 2.1.0
+        version: 2.1.0
+      ethers:
+        specifier: 6.15.0
+        version: 6.15.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      prompts:
+        specifier: 2.4.2
+        version: 2.4.2
+      tiny-secp256k1:
+        specifier: '>=2.2.5'
+        version: 2.2.5
+    devDependencies:
+      '@types/prompts':
+        specifier: 2.4.2
+        version: 2.4.2
+      typescript:
+        specifier: 5.4.3
+        version: 5.4.3
+
   examples/key-management/disaster-recovery:
     dependencies:
       '@peculiar/webcrypto':

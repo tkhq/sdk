@@ -1,0 +1,37 @@
+{
+  "name": "@turnkey/example-bunker-mode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bunker mode with Turnkey: hold funds at addresses whose public key has never been revealed, per chain (EVM, Bitcoin, Solana), with a two-of-three root quorum, Bitcoin operational-wallet hygiene, and an offline attack simulation",
+  "scripts": {
+    "create-bunker": "tsx src/scripts/create.ts",
+    "status": "tsx src/scripts/status.ts",
+    "fund": "tsx src/scripts/fund.ts",
+    "test-lock": "tsx src/scripts/test-lock.ts",
+    "exit": "tsx src/scripts/exit.ts",
+    "attack-sim": "tsx src/scripts/attack-sim.ts",
+    "btc:scan": "tsx chains/bitcoin/src/operational/scan.ts",
+    "btc:send": "tsx chains/bitcoin/src/operational/send.ts",
+    "btc:sweep-exposed": "tsx chains/bitcoin/src/operational/sweep-exposed.ts",
+    "btc:policy": "tsx chains/bitcoin/src/operational/policy.ts",
+    "test": "tsx --test test/*.test.ts chains/*/test/*.test.ts",
+    "clean": "rimraf ./dist ./.cache",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.98.4",
+    "@turnkey/crypto": "workspace:*",
+    "@turnkey/sdk-server": "workspace:*",
+    "bip32": "4.0.0",
+    "bitcoinjs-lib": "6.1.8",
+    "dotenv": "16.0.3",
+    "ecpair": "2.1.0",
+    "ethers": "6.15.0",
+    "prompts": "2.4.2",
+    "tiny-secp256k1": "2.2.5"
+  },
+  "devDependencies": {
+    "@types/prompts": "2.4.2",
+    "typescript": "5.4.3"
+  }
+}
