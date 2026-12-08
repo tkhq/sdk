@@ -27,7 +27,7 @@ A nonce of zero and no delegation code prove only that the account has never had
 `pnpm exit` sends one gas-sponsored batch from the bunker that moves the configured tokens and then the full ETH balance in a single transaction:
 
 - **Tokens:** USDC by default; add others in [`src/core/config.ts`](../../src/core/config.ts). A batch holds up to 50 calls, so up to 49 tokens plus ETH. Tokens the example doesn't know about stay behind at the burned address, so list every token the bunker holds before you exit.
-- **Gas:** the bunker needs no ETH. Turnkey's [gas sponsorship](https://docs.turnkey.com/features/transaction-management/broadcasting/gas-sponsorship) pays the fees, so the whole balance moves. Sponsorship uses an EIP-7702 authorization from the bunker, which is fine at exit time because the exit reveals the key anyway.
+- **Gas:** the bunker needs no ETH. Turnkey's [gas sponsorship](https://docs.turnkey.com/features/transaction-management/broadcasting/gas-sponsorship) pays the fees, so the whole balance moves. Sponsorship uses an EIP-7702 authorization from the bunker, which is fine at exit time because the exit reveals the key anyway. Sponsorship has spend limits for the organization and for each sub-organization; if a limit is reached the exit fails, so check them before you need to exit.
 - **Destination:** must not be the bunker and must not have revealed its key on this chain. A new bunker is the best destination.
 
 After the exit the address is burned: `status` shows it as exposed and flags any funds that arrive there later.

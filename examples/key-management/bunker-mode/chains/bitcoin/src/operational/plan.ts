@@ -1,16 +1,8 @@
 /**
- * Bitcoin operational wallets: the pure logic, with no network or Turnkey
- * calls, so every rule is unit-tested.
- *
- * An everyday wallet has to sign, and every spend reveals the spending
- * address's public key. Bunker mode still helps if the wallet follows three
- * rules:
- *
- *  1. Spend every UTXO at an address at once. Coins left behind sit under a
- *     key that is now public.
- *  2. Send change to a fresh address, never back to an address that spent.
- *  3. Keep scanning: anything that lands at an address that already spent
- *     (a late deposit, say) is exposed, so sweep it to a fresh address.
+ * Bitcoin operational wallets: the rules, with no network or Turnkey calls,
+ * so each one is unit-tested. Every spend reveals the spending address's key,
+ * so: spend every UTXO at an address at once, send change to a fresh address,
+ * and sweep anything that lands at an address that already spent.
  */
 import * as bitcoin from "bitcoinjs-lib";
 import {
@@ -242,6 +234,12 @@ export function selectAddresses(input: {
 
 // ---- Building transactions ---------------------------------------------------
 
+/** What a builder needs from an address: its UTXOs, with previous transactions loaded. */
+export type Spendable = Pick<
+  AddressReport,
+  "address" | "kind" | "utxos" | "balance"
+>;
+
 export type Built = {
   psbt: bitcoin.Psbt;
   inputs: number;
@@ -316,13 +314,13 @@ export const MAX_SWEEP_INPUTS = 500;
  * revealed, so leaving some of its coins for the next run reveals nothing new.
  */
 export function buildSweep(input: {
-  from: AddressReport[];
+  from: Spendable[];
   to: string;
   feeRate: number;
   network: bitcoin.Network;
-}): Built & { amount: number; deferred: AddressReport[] } {
-  const included: AddressReport[] = [];
-  const deferred: AddressReport[] = [];
+}): Built & { amount: number; deferred: Spendable[] } {
+  const included: Spendable[] = [];
+  const deferred: Spendable[] = [];
   let count = 0;
   for (const r of input.from) {
     if (r.kind !== "p2wpkh" || r.utxos.length === 0) continue;
@@ -360,11 +358,8 @@ export function buildSweep(input: {
 }
 
 /** Splits an exposed address's UTXOs into the first `n` and the rest. */
-function splitUtxos(
-  r: AddressReport,
-  n: number,
-): [AddressReport, AddressReport] {
-  const part = (utxos: AddressReport["utxos"]): AddressReport => ({
+function splitUtxos(r: Spendable, n: number): [Spendable, Spendable] {
+  const part = (utxos: SpendInput[]): Spendable => ({
     ...r,
     utxos,
     balance: utxos.reduce((sum, u) => sum + u.value, 0),
@@ -373,7 +368,7 @@ function splitUtxos(
 }
 
 function withInputs(
-  from: AddressReport[],
+  from: Spendable[],
   network: bitcoin.Network,
 ): { psbt: bitcoin.Psbt; inputs: number; total: number; signers: string[] } {
   const psbt = new bitcoin.Psbt({ network });

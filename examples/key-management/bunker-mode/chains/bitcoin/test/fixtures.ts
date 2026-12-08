@@ -24,10 +24,6 @@ export const noStats = {
   mempool_stats: { funded_txo_count: 0, spent_txo_count: 0 },
 };
 
-export function utxo(value: number, i: number): SpendInput {
-  return utxoAt(P2WPKH, value, i);
-}
-
 /** A UTXO at `address`: a minimal previous transaction paying it at output 0. */
 export function utxoAt(address: string, value: number, i: number): SpendInput {
   const prev = new bitcoin.Transaction();

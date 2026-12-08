@@ -164,9 +164,7 @@ export async function rejectProposal(
     timeoutMs?: number;
   },
 ): Promise<Activity> {
-  // One rejection at a time, checking after each. Seen live: rejections sent
-  // at the same moment don't see each other, and the request stays open even
-  // though enough users rejected it.
+  // One rejection at a time, confirming the status after each.
   const interval = options.pollIntervalMs ?? 1_000;
   const read = async (client: QuorumClient) =>
     (

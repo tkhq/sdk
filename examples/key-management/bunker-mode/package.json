@@ -2,7 +2,7 @@
   "name": "@turnkey/example-bunker-mode",
   "version": "0.1.0",
   "private": true,
-  "description": "Bunker mode with Turnkey: hold funds at addresses whose public key has never been revealed, per chain (EVM, Bitcoin, Solana), with a two-of-three root quorum, Bitcoin operational-wallet hygiene, and an offline attack simulation",
+  "description": "Bunker mode with Turnkey: hold funds at addresses whose public key has never been revealed, on EVM and Bitcoin, with a two-of-three root quorum, Bitcoin operational-wallet hygiene, and an offline attack simulation",
   "scripts": {
     "create-bunker": "tsx src/scripts/create.ts",
     "status": "tsx src/scripts/status.ts",
@@ -19,7 +19,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@solana/web3.js": "1.98.4",
     "@turnkey/crypto": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
     "bip32": "4.0.0",

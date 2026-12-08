@@ -126,44 +126,11 @@ export const BITCOIN_NETWORKS: Record<string, BitcoinNetwork> = {
   },
 };
 
-export type SolanaNetwork = {
-  key: string;
-  label: string;
-  caip2: "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" | "solana:mainnet";
-  genesisHash: string;
-  rpcUrl: string;
-  explorerSuffix: string;
-  mainnet: boolean;
-};
-
-export const SOLANA_NETWORKS: Record<string, SolanaNetwork> = {
-  devnet: {
-    key: "devnet",
-    label: "Solana Devnet",
-    caip2: "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
-    genesisHash: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
-    rpcUrl: optionalEnv("SOLANA_RPC_URL") ?? "https://api.devnet.solana.com",
-    explorerSuffix: "?cluster=devnet",
-    mainnet: false,
-  },
-  mainnet: {
-    key: "mainnet",
-    label: "Solana",
-    caip2: "solana:mainnet",
-    genesisHash: "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
-    rpcUrl:
-      optionalEnv("SOLANA_RPC_URL") ?? "https://api.mainnet-beta.solana.com",
-    explorerSuffix: "",
-    mainnet: true,
-  },
-};
-
 // Standard account paths. The EVM and Bitcoin paths end in two non-hardened
 // levels (BIP-44 and BIP-84), which only matters if the account-level xpub is
 // shared: never share it. Each bunker also has its own seed, so nothing leaked
 // from another wallet can reach it.
 export const EVM_PATH = "m/44'/60'/0'/0/0";
-export const SOLANA_PATH = "m/44'/501'/0'/0'";
 
 // ---------------------------------------------------------------------------
 // Environment
@@ -215,7 +182,6 @@ function pick<T extends { mainnet: boolean; label: string }>(
 export type Networks = {
   evm: EvmNetwork;
   bitcoin: BitcoinNetwork;
-  solana: SolanaNetwork;
 };
 
 /** Just the Bitcoin network (BTC_NETWORK), for the operational-wallet commands. */
@@ -227,7 +193,6 @@ export function loadNetworks(): Networks {
   return {
     evm: pick(EVM_NETWORKS, "EVM_NETWORK", "base-sepolia"),
     bitcoin: pick(BITCOIN_NETWORKS, "BTC_NETWORK", "signet"),
-    solana: pick(SOLANA_NETWORKS, "SOLANA_NETWORK", "devnet"),
   };
 }
 
@@ -238,7 +203,6 @@ export function loadNetworks(): Networks {
 export function networksFromState(saved: {
   evm: string;
   bitcoin: string;
-  solana: string;
 }): Networks {
   return {
     evm: pick(EVM_NETWORKS, "saved EVM network", saved.evm, true),
@@ -248,7 +212,6 @@ export function networksFromState(saved: {
       saved.bitcoin,
       true,
     ),
-    solana: pick(SOLANA_NETWORKS, "saved Solana network", saved.solana, true),
   };
 }
 
@@ -256,5 +219,5 @@ export function useGasSponsorship(): boolean {
   return (process.env.USE_GAS_SPONSORSHIP ?? "true").toLowerCase() === "true";
 }
 
-export const CHAINS = ["evm", "bitcoin", "solana"] as const;
+export const CHAINS = ["evm", "bitcoin"] as const;
 export type Chain = (typeof CHAINS)[number];

@@ -1,3 +1,5 @@
+import { parseArgs as parseFlags } from "node:util";
+import prompts from "prompts";
 import { CHAINS, type Chain } from "./config";
 
 export type CliOptions = {
@@ -9,40 +11,31 @@ export type CliOptions = {
 };
 
 /**
- * Tiny flag parser so the scripts have no extra dependencies.
+ * Flags shared by the bunker commands; unknown flags are an error.
  *   --dry-run            print what would be sent, make no Turnkey writes
  *   --chains evm,bitcoin limit a script to some chains (default: all)
- *   --confirm EXIT       skip the interactive confirmation in `exit`
+ *   --confirm EXIT       skip the typed confirmation in `exit`
  */
 export function parseArgs(argv: string[] = process.argv.slice(2)): CliOptions {
-  const options: CliOptions = {
-    dryRun: false,
-    chains: [...CHAINS],
-    chainsGiven: false,
-    confirm: undefined,
+  const { values } = parseFlags({
+    args: argv,
+    strict: true,
+    options: {
+      "dry-run": { type: "boolean", default: false },
+      chains: { type: "string" },
+      confirm: { type: "string" },
+    },
+  });
+  return {
+    dryRun: values["dry-run"] ?? false,
+    chains:
+      values.chains === undefined ? [...CHAINS] : parseChains(values.chains),
+    chainsGiven: values.chains !== undefined,
+    confirm: values.confirm,
   };
-
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === "--dry-run") {
-      options.dryRun = true;
-    } else if (arg === "--chains" || arg?.startsWith("--chains=")) {
-      const value = arg === "--chains" ? argv[++i] : arg.slice(9);
-      options.chains = parseChains(value);
-      options.chainsGiven = true;
-    } else if (arg === "--confirm" || arg?.startsWith("--confirm=")) {
-      options.confirm = arg === "--confirm" ? argv[++i] : arg.slice(10);
-    } else {
-      throw new Error(
-        `Unknown argument: ${arg}. Valid flags: --dry-run, --chains, --confirm`,
-      );
-    }
-  }
-  return options;
 }
 
-export function parseChains(value: string | undefined): Chain[] {
-  if (!value) throw new Error("--chains needs a value, e.g. evm,bitcoin");
+export function parseChains(value: string): Chain[] {
   // Each chain once: "evm,evm" must not run the EVM exit twice.
   const chains = [
     ...new Set(value.split(",").map((c) => c.trim().toLowerCase())),
@@ -100,4 +93,26 @@ export function parseAmount(
   } catch {
     throw new Error(`${envName}="${value}" is not a valid amount.`);
   }
+}
+
+/**
+ * Asks the user to type `word`, unless it was passed with --confirm. Returns
+ * whether to go ahead.
+ */
+export async function typedConfirmation(
+  word: string,
+  given: string | undefined,
+): Promise<boolean> {
+  const typed =
+    given ??
+    (
+      (await prompts({
+        type: "text",
+        name: "value",
+        message: `Type ${word} to continue`,
+      })) as { value?: string }
+    ).value;
+  if (typed === word) return true;
+  console.log("Cancelled.");
+  return false;
 }

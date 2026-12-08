@@ -3,13 +3,7 @@ import assert from "node:assert/strict";
 import { bunkerPolicies } from "../src/core/policies";
 
 // Fields that would make a DENY fail open on other activity types.
-const CHAIN_SPECIFIC_FIELDS = [
-  "eth.",
-  "bitcoin.",
-  "solana.",
-  "tron.",
-  "spark.",
-];
+const CHAIN_SPECIFIC_FIELDS = ["eth.", "bitcoin.", "tron.", "spark."];
 
 const WALLET = "4f0c2b1e-8a3d-4c5e-9f7a-1b2c3d4e5f60";
 
@@ -30,6 +24,16 @@ test("wallet deletion is denied by its own policy", () => {
       (p) =>
         p.condition ===
         `activity.kind == 'DELETE_WALLETS' && wallets.any(w, w.id == '${WALLET}')`,
+    ),
+  );
+});
+
+test("deleting the bunker sub-organization is denied", () => {
+  assert.ok(
+    bunkerPolicies(WALLET).some(
+      (p) =>
+        p.condition ===
+        "activity.resource == 'ORGANIZATION' && activity.action == 'DELETE'",
     ),
   );
 });

@@ -93,7 +93,6 @@ export async function waitForTransaction(
 ): Promise<{
   txStatus: string;
   eth?: { txHash?: string };
-  solana?: { signature?: string };
 }> {
   return (await client.pollTransactionStatus({
     organizationId,
@@ -103,6 +102,5 @@ export async function waitForTransaction(
   })) as {
     txStatus: string;
     eth?: { txHash?: string };
-    solana?: { signature?: string };
   };
 }

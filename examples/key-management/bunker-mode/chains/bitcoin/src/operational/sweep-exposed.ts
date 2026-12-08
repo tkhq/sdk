@@ -14,43 +14,40 @@
  * Like the bunker exit, it rebuilds just before signing, so anything that
  * arrived at those addresses since the preview is swept too.
  */
-import prompts from "prompts";
-import { heading, run } from "../../../../src/core/cli";
-import { loadBitcoinNetwork } from "../../../../src/core/config";
+import { heading, run, typedConfirmation } from "../../../../src/core/cli";
 import { checkBitcoinAddress } from "../../../../src/core/inspect";
 import { mempool } from "../bitcoin";
 import { parseOperationalArgs } from "./args";
 import {
   assertFresh,
   buildSweep,
-  nextChangePath,
-  sameSpend,
   sizingAddress,
   summarize,
+  type AddressReport,
 } from "./plan";
-import {
-  bitcoinAccounts,
-  broadcastOrPrint,
-  createFreshAddress,
-  listAccounts,
-  operationalClient,
-  scanWallet,
-  signAndFinalize,
-  withTxHex,
-} from "./wallet";
+import { broadcastOrPrint, checkMaxFee, openWallet, withTxHex } from "./wallet";
 
 run(async () => {
   const args = parseOperationalArgs();
-  const net = loadBitcoinNetwork();
   if (args.to.length > 1) throw new Error("Pass at most one --to.");
+  const wallet = await openWallet(args.walletId);
+  const { net } = wallet;
   const explicitTo = args.to[0]
     ? checkBitcoinAddress("--to", args.to[0], net.network)
     : undefined;
-  const { client, organizationId } = operationalClient();
-  const allAccounts = await listAccounts(client, organizationId, args.walletId);
+  // --to must be fresh, checked against the chain and the wallet's addresses.
+  const checkTo = async (reports: AddressReport[]) =>
+    explicitTo &&
+    assertFresh({
+      address: explicitTo,
+      network: net.network,
+      stats: await mempool.stats(net, explicitTo),
+      walletReports: reports,
+      role: "--to",
+    });
 
   const plan = async () => {
-    const reports = await scanWallet(net, bitcoinAccounts(allAccounts, net));
+    const reports = await wallet.scan();
     const { exposedWithFunds, unsweepable } = summarize(reports);
     const sweepable = await withTxHex(
       net,
@@ -77,34 +74,20 @@ run(async () => {
       `  ${r.address}  ${r.balance} sats in ${r.utxos.length} UTXO(s)  (${r.status})`,
     );
   }
-
-  if (explicitTo) {
-    assertFresh({
-      address: explicitTo,
-      network: net.network,
-      stats: await mempool.stats(net, explicitTo),
-      walletReports: preview.reports,
-      role: "--to",
-    });
-    console.log(`Destination: ${explicitTo}`);
-  } else {
-    console.log(
-      `Destination: a new account at ${nextChangePath(
-        net.path,
-        allAccounts.map((a) => a.path),
-      )} (created just before signing)`,
-    );
-  }
-  const feeRate = args.feeRate ?? (await mempool.fastestFeeRate(net));
-  // Size the preview with the real destination, or a stand-in of the same size.
-  const draft = buildSweep({
-    from: preview.sweepable,
-    to: explicitTo ?? sizingAddress(net.network),
-    feeRate,
-    network: net.network,
-  });
+  await checkTo(preview.reports);
   console.log(
-    `One transaction: ${draft.inputs} input(s), ${draft.amount} sats out, fee ${draft.fee} sats (${feeRate} sat/vB)`,
+    `Destination: ${explicitTo ?? `a new account at ${wallet.nextChangePath()} (created just before signing)`}`,
+  );
+  const feeRate = args.feeRate ?? (await mempool.fastestFeeRate(net));
+  const sweep = (from: AddressReport[], to: string) =>
+    buildSweep({ from, to, feeRate, network: net.network });
+  // Size the preview with the real destination, or a stand-in of the same size.
+  const draft = sweep(
+    preview.sweepable,
+    explicitTo ?? sizingAddress(net.network),
+  );
+  console.log(
+    `One transaction: ${draft.inputs} input(s), ${draft.amount} sats out, fee ${draft.fee} sats (${feeRate} sat/vB), ${draft.signers.length} signature request(s)`,
   );
   if (draft.deferred.length > 0) {
     const left = draft.deferred.reduce((n, r) => n + r.utxos.length, 0);
@@ -112,37 +95,15 @@ run(async () => {
       `${left} UTXO(s) at ${draft.deferred.length} address(es) left for the next run (input limit).`,
     );
   }
-  if (args.maxFee !== undefined && draft.fee > args.maxFee) {
-    throw new Error(
-      `The fee ${draft.fee} sats is above --max-fee ${args.maxFee}.`,
-    );
-  }
+  checkMaxFee(draft.fee, args.maxFee);
   if (args.dryRun) {
-    console.log(
-      `Signatures needed: one signTransaction per swept address (${draft.signers.length})`,
-    );
     console.log("\n[dry-run] nothing was created, signed or broadcast.");
     return;
   }
-
-  const typed = args.confirm ?? (await ask("Type SWEEP to continue"));
-  if (typed !== "SWEEP") {
-    console.log("Cancelled.");
-    return;
-  }
+  if (!(await typedConfirmation("SWEEP", args.confirm))) return;
 
   const to =
-    explicitTo ??
-    (
-      await createFreshAddress({
-        client,
-        organizationId,
-        walletId: args.walletId,
-        net,
-        allAccounts,
-        reports: preview.reports,
-      })
-    ).address;
+    explicitTo ?? (await wallet.createFreshAddress(preview.reports)).address;
   if (!explicitTo) console.log(`New destination address: ${to}`);
 
   // Rebuild just before signing: sweep whatever is there now.
@@ -151,57 +112,18 @@ run(async () => {
     console.log("Nothing left to sweep.");
     return;
   }
-  if (explicitTo) {
-    // Check the destination again: it may have been used since the preview.
-    assertFresh({
-      address: explicitTo,
-      network: net.network,
-      stats: await mempool.stats(net, explicitTo),
-      walletReports: current.reports,
-      role: "--to",
-    });
-  }
-  const built = buildSweep({
-    from: current.sweepable,
-    to,
-    feeRate,
-    network: net.network,
-  });
-  const planned = buildSweep({
-    from: preview.sweepable,
-    to,
-    feeRate,
-    network: net.network,
-  });
-  if (!sameSpend(planned.psbt, built.psbt)) {
+  await checkTo(current.reports);
+  const built = sweep(current.sweepable, to);
+  if (built.inputs !== draft.inputs || built.amount !== draft.amount) {
     console.log(
       `The exposed UTXOs changed since the preview; sweeping what is there now: ${built.inputs} input(s), ${built.amount} sats, fee ${built.fee} sats.`,
     );
   }
-  if (args.maxFee !== undefined && built.fee > args.maxFee) {
-    throw new Error(
-      `The fee ${built.fee} sats is above --max-fee ${args.maxFee}. Nothing was signed.`,
-    );
-  }
+  checkMaxFee(built.fee, args.maxFee);
 
   heading("Signing");
-  const raw = await signAndFinalize({
-    client,
-    organizationId,
-    psbt: built.psbt,
-    signers: built.signers,
-    network: net.network,
-  });
-  await broadcastOrPrint(net, raw);
+  await broadcastOrPrint(net, await wallet.sign(built));
   console.log(
     "Run btc:scan again later: anything sent to those old addresses in future is exposed too.",
   );
 });
-
-async function ask(message: string): Promise<string | undefined> {
-  return (
-    (await prompts({ type: "text", name: "value", message })) as {
-      value?: string;
-    }
-  ).value;
-}

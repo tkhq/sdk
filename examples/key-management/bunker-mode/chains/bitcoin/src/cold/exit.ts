@@ -15,12 +15,12 @@ import { isP2wpkh, sameBitcoinAddress } from "../../../../src/core/inspect";
 import { resultOf } from "../../../../src/core/quorum";
 import { markBurned } from "../../../../src/core/state";
 import {
-  buildSweepPsbt,
   classifyBitcoin,
   finalizeSigned,
   loadSpendInputs,
   mempool,
 } from "../bitcoin";
+import { buildSweep } from "../operational/plan";
 
 /** Returns reasons to refuse the destination; throws if it is the bunker. */
 export async function checkBitcoinDestination(
@@ -55,11 +55,19 @@ export async function planBitcoinExit(
     const utxos = await loadSpendInputs(networks.bitcoin, from);
     if (utxos.length === 0) return undefined;
     const feeRate = await mempool.fastestFeeRate(networks.bitcoin);
-    return {
-      utxos,
+    const balance = utxos.reduce((sum, u) => sum + u.value, 0);
+    const built = buildSweep({
+      from: [{ address: from, kind: "p2wpkh", utxos, balance }],
+      to,
       feeRate,
-      ...buildSweepPsbt({ utxos, from, to, feeRate, network }),
-    };
+      network,
+    });
+    if (built.deferred.length > 0) {
+      throw new Error(
+        `The bunker holds ${utxos.length} UTXOs, more than this example puts in one transaction. Exiting in parts would leave the rest under a revealed key, so build a single larger transaction with your own tooling.`,
+      );
+    }
+    return { utxos, feeRate, ...built };
   };
   const body = (psbtHex: string) => ({
     organizationId,

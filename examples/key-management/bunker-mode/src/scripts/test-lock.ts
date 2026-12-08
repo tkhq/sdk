@@ -40,18 +40,14 @@ run(async () => {
   const signWith: Record<Chain, string> = {
     evm: state.accounts.evm.address,
     bitcoin: state.accounts.bitcoin.address,
-    solana: state.accounts.solana.address,
   };
   const request = (chain: Chain) => ({
     organizationId,
     signWith: signWith[chain],
     payload: MESSAGE_HASH,
     encoding: "PAYLOAD_ENCODING_HEXADECIMAL" as const,
-    // ed25519 signs the message itself; secp256k1 signs this 32-byte value.
-    hashFunction:
-      chain === "solana"
-        ? ("HASH_FUNCTION_NOT_APPLICABLE" as const)
-        : ("HASH_FUNCTION_NO_OP" as const),
+    // secp256k1 signs this 32-byte value as is.
+    hashFunction: "HASH_FUNCTION_NO_OP" as const,
   });
   const chains = options.chains.filter((chain) => !state.burned[chain]);
 

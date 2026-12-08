@@ -5,7 +5,7 @@ import { parseAmount, parseArgs } from "../src/core/cli";
 
 test("defaults: all chains, not a dry run", () => {
   const options = parseArgs([]);
-  assert.deepEqual(options.chains, ["evm", "bitcoin", "solana"]);
+  assert.deepEqual(options.chains, ["evm", "bitcoin"]);
   assert.equal(options.dryRun, false);
   assert.equal(options.chainsGiven, false);
 });
@@ -15,15 +15,15 @@ test("--chains and --confirm in both forms", () => {
     "evm",
     "bitcoin",
   ]);
-  assert.equal(parseArgs(["--chains=solana"]).chainsGiven, true);
+  assert.equal(parseArgs(["--chains=bitcoin"]).chainsGiven, true);
   assert.equal(parseArgs(["--confirm", "EXIT"]).confirm, "EXIT");
   assert.equal(parseArgs(["--confirm=EXIT"]).confirm, "EXIT");
 });
 
 test("unknown chains and flags are rejected", () => {
   assert.throws(() => parseArgs(["--chains", "dogecoin"]), /Unknown chain/);
-  assert.throws(() => parseArgs(["--yes"]), /Unknown argument/);
-  assert.throws(() => parseArgs(["--chains"]), /needs a value/);
+  assert.throws(() => parseArgs(["--yes"]), /Unknown option/);
+  assert.throws(() => parseArgs(["--chains"]), /argument missing/);
 });
 
 test("amount errors name the variable", () => {

@@ -11,15 +11,9 @@
  * from time to time, not just once.
  */
 import { heading, run } from "../../../../src/core/cli";
-import { loadBitcoinNetwork } from "../../../../src/core/config";
 import { parseOperationalArgs } from "./args";
 import { summarize } from "./plan";
-import {
-  bitcoinAccounts,
-  listAccounts,
-  operationalClient,
-  scanWallet,
-} from "./wallet";
+import { openWallet } from "./wallet";
 
 const LABEL = {
   unused: "unused",
@@ -31,13 +25,9 @@ const LABEL = {
 
 run(async () => {
   const args = parseOperationalArgs();
-  const net = loadBitcoinNetwork();
-  const { client, organizationId } = operationalClient();
-  const accounts = bitcoinAccounts(
-    await listAccounts(client, organizationId, args.walletId),
-    net,
-  );
-  const reports = await scanWallet(net, accounts);
+  const wallet = await openWallet(args.walletId);
+  const { net } = wallet;
+  const reports = await wallet.scan();
   const summary = summarize(reports);
 
   if (args.json) {

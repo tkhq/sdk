@@ -10,7 +10,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { generateP256KeyPair } from "@turnkey/crypto";
 import { TurnkeyRequestError } from "@turnkey/sdk-server";
-import { EVM_PATH, SOLANA_PATH, loadNetworks } from "../core/config";
+import { EVM_PATH, loadNetworks } from "../core/config";
 import { heading, parseArgs, printBody, run } from "../core/cli";
 import { bunkerPolicies } from "../core/policies";
 import {
@@ -38,7 +38,7 @@ run(async () => {
   const options = parseArgs();
   if (options.chainsGiven) {
     throw new Error(
-      "create-bunker always creates EVM, Bitcoin and Solana accounts; drop --chains.",
+      "create-bunker always creates both the EVM and the Bitcoin account; drop --chains.",
     );
   }
   const networks = loadNetworks();
@@ -63,12 +63,6 @@ run(async () => {
       pathFormat: "PATH_FORMAT_BIP32" as const,
       path: networks.bitcoin.path,
       addressFormat: networks.bitcoin.addressFormat,
-    },
-    {
-      curve: "CURVE_ED25519" as const,
-      pathFormat: "PATH_FORMAT_BIP32" as const,
-      path: SOLANA_PATH,
-      addressFormat: "ADDRESS_FORMAT_SOLANA" as const,
     },
   ];
 
@@ -150,16 +144,15 @@ run(async () => {
   }>(created.activity as Activity, "createSubOrganizationResultV9");
   const subOrganizationId = result.subOrganizationId;
   const walletId = result.wallet?.walletId;
-  const [evm, btc, sol] = result.wallet?.addresses ?? [];
+  const [evm, btc] = result.wallet?.addresses ?? [];
   const userIds = result.rootUserIds ?? [];
   if (
     !subOrganizationId ||
     !walletId ||
     !evm ||
     !btc ||
-    !sol ||
     userIds.length !== APPROVERS.length ||
-    !checkAccountAddresses({ evm, bitcoin: btc, solana: sol }, networks)
+    !checkAccountAddresses({ evm, bitcoin: btc }, networks)
   ) {
     const file = path.join(STATE_DIR, "create-result.json");
     fs.writeFileSync(file, JSON.stringify(created, null, 2), { mode: 0o600 });
@@ -184,12 +177,10 @@ run(async () => {
     networks: {
       evm: networks.evm.key,
       bitcoin: networks.bitcoin.key,
-      solana: networks.solana.key,
     },
     accounts: {
       evm: { address: evm, path: accounts[0]!.path },
       bitcoin: { address: btc, path: accounts[1]!.path },
-      solana: { address: sol, path: accounts[2]!.path },
     },
     policyIds: [],
     burned: {},
@@ -222,7 +213,6 @@ run(async () => {
   heading("Bunker addresses");
   console.log(`EVM (${networks.evm.label}):  ${evm}`);
   console.log(`Bitcoin (${networks.bitcoin.label}):  ${btc}`);
-  console.log(`Solana (${networks.solana.label}):  ${sol}`);
   console.log(
     `\nThe backup key is ${path.join(STATE_DIR, keyFiles[2]!)}. For real funds, move it offline.`,
   );

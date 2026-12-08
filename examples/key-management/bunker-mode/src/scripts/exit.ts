@@ -18,31 +18,21 @@
  *   pnpm exit --chains evm,bitcoin
  *   pnpm exit --confirm EXIT          (skip the typed confirmation)
  */
-import prompts from "prompts";
 import {
   checkBitcoinDestination,
   planBitcoinExit,
 } from "../../chains/bitcoin/src/cold/exit";
 import { checkEvmDestination, planEvmExit } from "../../chains/evm/src/exit";
-import {
-  checkSolanaDestination,
-  planSolanaExit,
-} from "../../chains/solana/src/exit";
-import { heading, parseArgs, run } from "../core/cli";
+import { heading, parseArgs, run, typedConfirmation } from "../core/cli";
 import { networksFromState, optionalEnv, type Chain } from "../core/config";
 import type { ExitContext, ExitStep } from "../core/exit";
-import {
-  checkBitcoinAddress,
-  checkEvmAddress,
-  checkSolanaAddress,
-} from "../core/inspect";
+import { checkBitcoinAddress, checkEvmAddress } from "../core/inspect";
 import { loadState } from "../core/state";
 import { approverClients } from "../core/turnkey";
 
 const DESTINATION_ENV: Record<Chain, string> = {
   evm: "EXIT_EVM_ADDRESS",
   bitcoin: "EXIT_BTC_ADDRESS",
-  solana: "EXIT_SOLANA_ADDRESS",
 };
 
 type ChainExit = {
@@ -52,7 +42,6 @@ type ChainExit = {
 const EXITS: Record<Chain, ChainExit> = {
   evm: { check: checkEvmDestination, plan: planEvmExit },
   bitcoin: { check: checkBitcoinDestination, plan: planBitcoinExit },
-  solana: { check: checkSolanaDestination, plan: planSolanaExit },
 };
 
 run(async () => {
@@ -79,9 +68,7 @@ run(async () => {
     destination[chain] =
       chain === "evm"
         ? checkEvmAddress(name, value)
-        : chain === "bitcoin"
-          ? checkBitcoinAddress(name, value, ctx.networks.bitcoin.network)
-          : checkSolanaAddress(name, value);
+        : checkBitcoinAddress(name, value, ctx.networks.bitcoin.network);
   }
 
   const refusals: string[] = [];
@@ -122,21 +109,7 @@ run(async () => {
   console.log(
     "\nThis reveals the public key of every bunker account above. Afterwards those addresses are burned: never send funds to them again.",
   );
-  const typed =
-    options.confirm ??
-    (
-      (await prompts({
-        type: "text",
-        name: "value",
-        message: "Type EXIT to continue",
-      })) as {
-        value?: string;
-      }
-    ).value;
-  if (typed !== "EXIT") {
-    console.log("Cancelled.");
-    return;
-  }
+  if (!(await typedConfirmation("EXIT", options.confirm))) return;
 
   // Chains run one after another and stop at the first failure. Rerunning
   // `exit` moves whatever is still left.

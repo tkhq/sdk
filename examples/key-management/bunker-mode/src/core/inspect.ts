@@ -1,5 +1,4 @@
 import { ethers } from "ethers";
-import { PublicKey } from "@solana/web3.js";
 import * as bitcoin from "bitcoinjs-lib";
 import type { Networks } from "./config";
 import type { Exposure } from "./exposure";
@@ -13,11 +12,6 @@ import {
   classifyBitcoin,
   mempool,
 } from "../../chains/bitcoin/src/bitcoin";
-import {
-  classifySolana,
-  formatSol,
-  lamports,
-} from "../../chains/solana/src/solana";
 
 export type ChainView = {
   address: string;
@@ -28,7 +22,6 @@ export type ChainView = {
 
 export type EvmView = ChainView & { balances: EvmBalances };
 export type BitcoinView = ChainView & { sats: number };
-export type SolanaView = ChainView & { lamports: bigint };
 
 export async function inspectEvm(
   networks: Networks,
@@ -69,20 +62,6 @@ export async function inspectBitcoin(
   };
 }
 
-export async function inspectSolana(
-  networks: Networks,
-  address: string,
-): Promise<SolanaView> {
-  const balance = await lamports(networks.solana, address);
-  return {
-    address,
-    exposure: classifySolana(),
-    lamports: balance,
-    hasFunds: balance > 0n,
-    balance: `${formatSol(balance)} SOL`,
-  };
-}
-
 // ---- Address validation, with the env var name in the error ---------------
 
 export function checkEvmAddress(envName: string, value: string): string {
@@ -112,25 +91,16 @@ export function isP2wpkh(value: string, network: bitcoin.Network): boolean {
   return addressKind(value, network) === "p2wpkh";
 }
 
-export function checkSolanaAddress(envName: string, value: string): string {
-  try {
-    return new PublicKey(value).toBase58();
-  } catch {
-    throw new Error(`${envName}="${value}" is not a valid Solana address.`);
-  }
-}
-
 /**
  * Checks that the addresses Turnkey returned are the formats we asked for, in
- * the order we asked for them (EVM, Bitcoin P2WPKH, Solana).
+ * the order we asked for them (EVM, then Bitcoin P2WPKH).
  */
 export function checkAccountAddresses(
-  addresses: { evm: string; bitcoin: string; solana: string },
+  addresses: { evm: string; bitcoin: string },
   networks: Networks,
 ): boolean {
   try {
     ethers.getAddress(addresses.evm);
-    new PublicKey(addresses.solana);
   } catch {
     return false;
   }

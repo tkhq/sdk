@@ -36,11 +36,12 @@ export type BunkerState = {
   subOrganizationId: string;
   walletId: string;
   approvers: Approver[];
-  networks: { evm: string; bitcoin: string; solana: string };
+  // Bunkers made by earlier versions of this example also have Solana
+  // entries here. They are kept in the file and ignored.
+  networks: { evm: string; bitcoin: string };
   accounts: {
     evm: { address: string; path: string };
     bitcoin: { address: string; path: string };
-    solana: { address: string; path: string };
   };
   policyIds: string[];
   burned: Partial<Record<Chain, Burn>>;

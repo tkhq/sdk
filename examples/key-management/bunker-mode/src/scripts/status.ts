@@ -3,7 +3,8 @@
  *  - onchain: has any bunker account revealed its public key, and does an
  *    exited (burned) address still hold funds?
  *  - Turnkey: is the root quorum threshold still 2 or more, are the DENY
- *    policies in place, and are there no ALLOW policies?
+ *    policies in place, are there no ALLOW policies, and has the wallet's
+ *    seed never been exported or imported?
  *
  *   pnpm status
  *
@@ -13,12 +14,7 @@ import { networksFromState, type Chain } from "../core/config";
 import { heading, parseArgs, run } from "../core/cli";
 import { readControls } from "../core/controls";
 import { printExposure } from "../core/exposure";
-import {
-  inspectBitcoin,
-  inspectEvm,
-  inspectSolana,
-  type ChainView,
-} from "../core/inspect";
+import { inspectBitcoin, inspectEvm, type ChainView } from "../core/inspect";
 import { loadState } from "../core/state";
 import { approverClients } from "../core/turnkey";
 
@@ -42,10 +38,6 @@ run(async () => {
       label: `Bitcoin (${networks.bitcoin.label})`,
       read: () => inspectBitcoin(networks, state.accounts.bitcoin.address),
     },
-    solana: {
-      label: `Solana (${networks.solana.label})`,
-      read: () => inspectSolana(networks, state.accounts.solana.address),
-    },
   };
 
   for (const chain of options.chains) {
@@ -65,7 +57,7 @@ run(async () => {
         );
         problems.push(`funds at the burned ${label} address`);
       }
-    } else if (view.exposure.exposed && !view.exposure.byDesign) {
+    } else if (view.exposure.exposed) {
       problems.push(`${label} account has revealed its public key`);
     }
   }
@@ -83,6 +75,14 @@ run(async () => {
   console.log(
     `Wallet created: ${created ? new Date(created * 1000).toISOString() : "unknown"}`,
   );
+  // An exported seed has been outside Turnkey's enclaves, and an imported one
+  // existed somewhere before. Either way the keys may have been seen.
+  if (wallet.exported) {
+    problems.push("the bunker wallet's seed has been exported");
+  }
+  if (wallet.imported) {
+    problems.push("the bunker wallet was imported, not created in Turnkey");
+  }
   console.log(
     `Root quorum: ${controls.threshold} of ${controls.quorumSize} users`,
   );

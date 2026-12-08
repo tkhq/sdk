@@ -3842,9 +3842,6 @@ importers:
 
   examples/key-management/bunker-mode:
     dependencies:
-      '@solana/web3.js':
-        specifier: 1.98.4
-        version: 1.98.4(bufferutil@4.0.9)(encoding@0.1.13)(typescript@5.4.3)(utf-8-validate@5.0.10)
       '@turnkey/crypto':
         specifier: workspace:*
         version: link:../../../packages/crypto

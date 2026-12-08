@@ -4,15 +4,17 @@
  * The real control is the root quorum: the bunker sub-organization has three
  * root users and a threshold of two, so nothing happens without two of them. Root
  * quorum actions skip the policy engine, so these DENY policies do not bind the
- * root users. They exist so that any non-root user someone adds later (an
+ * root quorum. They exist so that any non-root user someone adds later (an
  * automation key, a new operator) cannot use, export, delete or re-permission
- * the bunker wallet, even if a broad ALLOW policy is also added.
+ * the bunker wallet, or delete the bunker sub-organization, even if a broad ALLOW policy is also added. A single root
+ * user's own requests are still policy-evaluated, and an explicit DENY wins,
+ * so a later ALLOW can't let one root user act on the wallet alone either.
  *
  * Every DENY is keyed on the wallet ID, never on chain-specific fields such as
  * `eth.tx.to`. A condition that cannot be evaluated for an activity type is
  * skipped rather than treated as a match, so a DENY that mentions
- * Ethereum-only fields would silently stop applying to Bitcoin, Solana or raw
- * payload signing.
+ * Ethereum-only fields would silently stop applying to Bitcoin or raw payload
+ * signing.
  */
 
 export type BunkerPolicy = {
@@ -48,6 +50,15 @@ export function bunkerPolicies(walletId: string): BunkerPolicy[] {
       condition: `activity.kind == 'DELETE_WALLETS' && wallets.any(w, w.id == '${walletId}')`,
       notes:
         "Deleting the wallet would destroy its seed. DELETE_WALLETS does not resolve `wallet`, so it needs its own policy.",
+    },
+    {
+      policyName: "Bunker: deny deleting the bunker sub-organization",
+      effect: "EFFECT_DENY",
+      // DELETE_SUB_ORGANIZATION is the activity that matches today. Keyed on
+      // resource and action, so a new version of it is covered too.
+      condition: `activity.resource == 'ORGANIZATION' && activity.action == 'DELETE'`,
+      notes:
+        "Deleting the sub-organization without exporting would destroy the bunker wallet's seed. It doesn't resolve `wallet`, so it needs its own policy. The root quorum can still delete it.",
     },
     {
       policyName: "Bunker: deny policy changes by non-root users",

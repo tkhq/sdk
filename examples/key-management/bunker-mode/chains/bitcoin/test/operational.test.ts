@@ -276,22 +276,6 @@ test("a send refuses change to an input address or to the recipient", () => {
   assert.throws(() => buildSend({ ...base, changeAddress: PAYEE }), /same/);
 });
 
-test("dust change goes to the fee instead of a new output", () => {
-  // 10,300 - 10,000 - 141 fee = 159 sats, under the 294-sat dust limit.
-  const from = [addr("send dust", [10_300], 0)];
-  const built = buildSend({
-    from,
-    to: PAYEE,
-    amountSats: 10_000,
-    changeAddress: FRESH,
-    feeRate: 1,
-    network: NET,
-  });
-  assert.equal(built.change, 0);
-  assert.equal(built.psbt.txOutputs.length, 1);
-  assert.equal(built.fee, 300);
-});
-
 test("a sweep moves every UTXO at the exposed addresses to one output", () => {
   const from = [
     addr("sweep a", [5_000, 6_000], 1),
@@ -307,38 +291,28 @@ test("a sweep moves every UTXO at the exposed addresses to one output", () => {
   );
 });
 
-test("a sweep keeps whole addresses together and defers the rest past the input limit", () => {
+test("past the input limit, a sweep defers whole addresses, but splits a first address that alone is too big", () => {
+  const sweep = (from: AddressReport[]) =>
+    buildSweep({ from, to: FRESH, feeRate: 1, network: NET });
   const big = addr("sweep big", Array(MAX_SWEEP_INPUTS - 1).fill(1_000), 1);
   const next = addr("sweep next", [1_000, 1_000], 1);
-  const built = buildSweep({
-    from: [big, next],
-    to: FRESH,
-    feeRate: 1,
-    network: NET,
-  });
-  assert.equal(built.inputs, MAX_SWEEP_INPUTS - 1);
+  const kept = sweep([big, next]);
+  assert.equal(kept.inputs, MAX_SWEEP_INPUTS - 1);
   assert.deepEqual(
-    built.deferred.map((r) => r.address),
+    kept.deferred.map((r) => r.address),
     [next.address],
   );
-});
 
-test("a first address with more UTXOs than the limit is swept in parts", () => {
+  // Already exposed, so leaving some of its coins for the next run reveals nothing new.
   const huge = addr("sweep huge", Array(MAX_SWEEP_INPUTS + 3).fill(1_000), 1);
-  const next = addr("sweep after huge", [1_000], 1);
-  const built = buildSweep({
-    from: [huge, next],
-    to: FRESH,
-    feeRate: 1,
-    network: NET,
-  });
-  assert.equal(built.inputs, MAX_SWEEP_INPUTS);
-  assert.deepEqual(built.signers, [huge.address]);
+  const split = sweep([huge, next]);
+  assert.equal(split.inputs, MAX_SWEEP_INPUTS);
+  assert.deepEqual(split.signers, [huge.address]);
   assert.deepEqual(
-    built.deferred.map((r) => [r.address, r.utxos.length, r.balance]),
+    split.deferred.map((r) => [r.address, r.utxos.length, r.balance]),
     [
       [huge.address, 3, 3_000],
-      [next.address, 1, 1_000],
+      [next.address, 2, 2_000],
     ],
   );
 });

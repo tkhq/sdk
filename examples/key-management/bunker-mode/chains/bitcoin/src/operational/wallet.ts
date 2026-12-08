@@ -6,7 +6,11 @@
  */
 import type * as bitcoin from "bitcoinjs-lib";
 import { Turnkey } from "@turnkey/sdk-server";
-import { requireEnv, type BitcoinNetwork } from "../../../../src/core/config";
+import {
+  loadBitcoinNetwork,
+  requireEnv,
+  type BitcoinNetwork,
+} from "../../../../src/core/config";
 import { resultOf, type Activity } from "../../../../src/core/quorum";
 import type { ApiClient } from "../../../../src/core/turnkey";
 import { addressKind, mempool, type SpendInput } from "../bitcoin";
@@ -17,6 +21,7 @@ import {
   outputScriptHex,
   report,
   type AddressReport,
+  type Built,
 } from "./plan";
 
 export type WalletAccount = {
@@ -25,7 +30,7 @@ export type WalletAccount = {
   addressFormat: string;
 };
 
-export function operationalClient(): {
+function operationalClient(): {
   client: ApiClient;
   organizationId: string;
 } {
@@ -42,7 +47,7 @@ export function operationalClient(): {
 }
 
 /** Every account in the wallet, across all pages. */
-export async function listAccounts(
+async function listAccounts(
   client: ApiClient,
   organizationId: string,
   walletId: string,
@@ -88,7 +93,7 @@ export function bitcoinAccounts(
 }
 
 /** Classifies each of the wallet's Bitcoin addresses from public chain data. */
-export async function scanWallet(
+async function scanWallet(
   net: BitcoinNetwork,
   accounts: WalletAccount[],
 ): Promise<AddressReport[]> {
@@ -139,11 +144,11 @@ export async function withTxHex(
 }
 
 /**
- * Creates a new wallet account at the next unused change path and checks
- * that it is fresh. A new path means a new key: nothing has ever been signed
- * with it.
+ * Creates a new wallet account at the next change path this wallet hasn't
+ * used, and checks onchain that the address is unused. The onchain check
+ * can't see offchain use, such as an exported or imported seed.
  */
-export async function createFreshAddress(input: {
+async function createFreshAddress(input: {
   client: ApiClient;
   organizationId: string;
   walletId: string;
@@ -194,7 +199,7 @@ export async function createFreshAddress(input: {
  * Has Turnkey sign the PSBT once per input address (each call signs only the
  * inputs that address owns), then merges the signatures and finalizes.
  */
-export async function signAndFinalize(input: {
+async function signAndFinalize(input: {
   client: ApiClient;
   organizationId: string;
   psbt: bitcoin.Psbt;
@@ -241,4 +246,48 @@ export async function broadcastOrPrint(
   const txid = await mempool.broadcast(net, raw);
   console.log(`Broadcast: ${net.explorer}/tx/${txid}`);
   return true;
+}
+
+/**
+ * The wallet a btc:* command works on, on BTC_NETWORK: its accounts, and the
+ * scan, fresh-address and signing steps bound to it.
+ */
+export async function openWallet(walletId: string) {
+  const net = loadBitcoinNetwork();
+  const { client, organizationId } = operationalClient();
+  const accounts = await listAccounts(client, organizationId, walletId);
+  return {
+    net,
+    scan: () => scanWallet(net, bitcoinAccounts(accounts, net)),
+    nextChangePath: () =>
+      nextChangePath(
+        net.path,
+        accounts.map((a) => a.path),
+      ),
+    createFreshAddress: (reports: AddressReport[]) =>
+      createFreshAddress({
+        client,
+        organizationId,
+        walletId,
+        net,
+        allAccounts: accounts,
+        reports,
+      }),
+    sign: (built: Built) =>
+      signAndFinalize({
+        client,
+        organizationId,
+        psbt: built.psbt,
+        signers: built.signers,
+        network: net.network,
+      }),
+  };
+}
+
+export function checkMaxFee(fee: number, maxFee: number | undefined): void {
+  if (maxFee !== undefined && fee > maxFee) {
+    throw new Error(
+      `The fee ${fee} sats is above --max-fee ${maxFee}. Nothing was signed.`,
+    );
+  }
 }

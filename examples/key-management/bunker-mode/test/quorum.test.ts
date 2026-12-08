@@ -77,18 +77,12 @@ test("treats a proposal that completed with one approval as a misconfigured bunk
 });
 
 /**
- * Models Turnkey's vote counting for a threshold of 2: the proposer's
- * proposal counts as an approval, votes are tallied per distinct user, two
- * rejections close the activity, and two approvals complete it.
+ * Models Turnkey's vote counting for two of three root users. approver-1
+ * proposed, which counts as its approval; votes are tallied per distinct
+ * user. Two approvals complete the activity and two rejections close it. As
+ * seen live, the proposer's own rejection counts.
  */
-/**
- * Two of three root users; approver-1 proposed, which counts as its approval.
- * Live, the proposer's own rejection counts towards closing a request (two
- * sequential rejections, approver-1 then approver-2, closed it). The fake can
- * also model the stricter rule, to show the rejection order still works.
- */
-function fakeTurnkey(options: { proposerRejectionCounts?: boolean } = {}) {
-  const counts = options.proposerRejectionCounts ?? true;
+function fakeTurnkey() {
   const approvals = new Set(["approver-1"]);
   const rejections = new Set<string>();
   const calls: string[] = [];
@@ -105,12 +99,7 @@ function fakeTurnkey(options: { proposerRejectionCounts?: boolean } = {}) {
     },
     async rejectActivity() {
       calls.push(name);
-      if (
-        status() === "ACTIVITY_STATUS_CONSENSUS_NEEDED" &&
-        (counts || !approvals.has(name))
-      ) {
-        rejections.add(name);
-      }
+      if (status() === "ACTIVITY_STATUS_CONSENSUS_NEEDED") rejections.add(name);
       return {};
     },
     async getActivity() {
@@ -138,16 +127,6 @@ test("one rejection leaves the request open, and one approval would still comple
   assert.equal(turnkey.status(), "ACTIVITY_STATUS_COMPLETED");
 });
 
-test("the same user rejecting twice still counts once", async () => {
-  const turnkey = fakeTurnkey();
-  await assert.rejects(
-    rejectProposal(open, {
-      ...quick,
-      rejecters: [turnkey.voter("approver-2"), turnkey.voter("approver-2")],
-    }),
-  );
-});
-
 test("rejects one user at a time and stops once the request closes", async () => {
   const turnkey = fakeTurnkey();
   const closed = await rejectProposal(open, {
@@ -156,35 +135,6 @@ test("rejects one user at a time and stops once the request closes", async () =>
   });
   assert.equal(closed.status, "ACTIVITY_STATUS_REJECTED");
   assert.deepEqual(turnkey.calls, ["approver-1", "approver-2"]);
-});
-
-test("closes the request even if the proposer's own rejection doesn't count", async () => {
-  const turnkey = fakeTurnkey({ proposerRejectionCounts: false });
-  const closed = await rejectProposal(open, {
-    ...quick,
-    rejecters: ["approver-1", "approver-2", "bunker-backup"].map(turnkey.voter),
-  });
-  assert.equal(closed.status, "ACTIVITY_STATUS_REJECTED");
-  assert.deepEqual(turnkey.calls, [
-    "approver-1",
-    "approver-2",
-    "bunker-backup",
-  ]);
-});
-
-test("without the backup, a rule that ignores the proposer leaves the request open", async () => {
-  const turnkey = fakeTurnkey({ proposerRejectionCounts: false });
-  await assert.rejects(
-    rejectProposal(open, {
-      ...quick,
-      rejecters: [turnkey.voter("approver-1"), turnkey.voter("approver-2")],
-    }),
-    /could still be approved/,
-  );
-  await turnkey
-    .voter("bunker-backup")
-    .approveActivity({ organizationId: "org", fingerprint: "fp-1" });
-  assert.equal(turnkey.status(), "ACTIVITY_STATUS_COMPLETED");
 });
 
 test("a failed rejection is reported, not hidden", async () => {

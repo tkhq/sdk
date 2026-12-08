@@ -1,26 +1,10 @@
 /**
  * Prints a policy that lets one automation user sign Bitcoin transactions
- * from a wallet only when every output goes to an approved address, with a
- * fee cap. It prints the createPolicies body; it doesn't create anything.
+ * from a wallet only when every output pays an approved script, with a fee
+ * cap. It prints the createPolicies body; it doesn't create anything. What
+ * the policy can and can't express is in chains/bitcoin/README.md.
  *
  *   pnpm btc:policy --wallet <walletId> --user <userId> --to <address> [--to <address> ...] [--max-fee <sats>]
- *
- * What Turnkey's policy language can and can't express here:
- *  - It can check every output against a list: `bitcoin.tx.outputs.all(o,
- *    o.script_pubkey in [...])`. Scripts are the same on every network, so
- *    this also holds if someone adds a testnet account on the same key.
- *  - It can cap `bitcoin.tx.fee` (sats), so an allowed sweep can't burn the
- *    balance as fee.
- *  - It can't say "any address in this wallet": policies see the signing
- *    account, not the wallet's other accounts. So list the destinations, for
- *    example a bunker address plus fresh addresses you created in advance.
- *    Single-use change needs those addresses on the list before they are
- *    used, or a policy update each time.
- *
- * It's an ALLOW, so it fails closed: if the condition can't be evaluated (any
- * activity other than a Bitcoin signTransaction has no `bitcoin.tx`), it
- * allows nothing. Give the user no other signing ALLOWs, raw payloads
- * included, or those would bypass it. Root users skip policies entirely.
  */
 import { heading, printBody, run } from "../../../../src/core/cli";
 import { loadBitcoinNetwork } from "../../../../src/core/config";
