@@ -1,0 +1,25 @@
+{
+  "name": "@turnkey/example-with-address-screening",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "screen": "tsx src/screen.ts",
+    "send": "tsx src/index.ts",
+    "clean": "rimraf ./dist ./.cache",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@turnkey/sdk-server": "workspace:*",
+    "@turnkey/viem": "workspace:*",
+    "dotenv": "^16.0.3",
+    "token-safety-check": "^0.5.0",
+    "viem": "^2.24.2"
+  },
+  "devDependencies": {
+    "tsx": "^3.12.7",
+    "typescript": "5.4.3"
+  }
+}
