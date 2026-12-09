@@ -13,6 +13,7 @@ overrides:
   "protobufjs": ">=8.6.6"
   "tmp": ">=0.2.6"
   "ws": ">=8.20.1"
+  "cross-spawn": ">=7.1.2"
   "semver": ">=6.3.1"
   "elliptic": ">=6.6.1"
   "adm-zip": ">=0.6.1"
