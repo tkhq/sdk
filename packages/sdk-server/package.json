@@ -57,7 +57,7 @@
     "cross-fetch": "3.2.0"
   },
   "devDependencies": {
-    "glob": "13.0.0"
+    "glob": "14.0.6"
   },
   "engines": {
     "node": ">=18.0.0"
