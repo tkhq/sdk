@@ -53,7 +53,7 @@
     "viem": "2.57.10"
   },
   "devDependencies": {
-    "glob": "13.0.0",
+    "glob": "14.0.6",
     "typescript": "5.4.3"
   },
   "peerDependencies": {
