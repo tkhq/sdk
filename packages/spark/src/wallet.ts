@@ -69,6 +69,22 @@ export class TurnkeySparkWallet extends SparkWallet {
     );
   }
 
+  override async refundStaticDeposit(
+    ..._: Parameters<SparkWallet["refundStaticDeposit"]>
+  ): Promise<string> {
+    throw new Error(
+      "refundStaticDeposit is not supported by TurnkeySparkWallet",
+    );
+  }
+
+  override async refundAndBroadcastStaticDeposit(
+    ..._: Parameters<SparkWallet["refundAndBroadcastStaticDeposit"]>
+  ): Promise<string> {
+    throw new Error(
+      "refundAndBroadcastStaticDeposit is not supported by TurnkeySparkWallet",
+    );
+  }
+
   override async createLightningInvoice(
     params: CreateLightningInvoiceParams,
   ): Promise<LightningReceiveRequest> {
