@@ -1,11 +1,18 @@
 import * as crypto from "crypto";
+import { signMlDsaApiKey, type ApiKeyAlgorithm } from "./mldsa";
 import { convertTurnkeyApiKeyToJwk } from "./utils";
 
 export const signWithApiKey = async (input: {
   content: string;
   publicKey: string;
   privateKey: string;
+  algorithm?: ApiKeyAlgorithm | undefined;
 }): Promise<string> => {
+  // Noble works on every runtime. This branch is where Node's native ML-DSA can replace it.
+  if (input.algorithm != null && input.algorithm !== "API_KEY_CURVE_P256") {
+    return signMlDsaApiKey(input.algorithm, input);
+  }
+
   const { content, publicKey, privateKey } = input;
 
   const privateKeyObject = crypto.createPrivateKey({

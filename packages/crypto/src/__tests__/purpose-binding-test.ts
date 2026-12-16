@@ -1,11 +1,7 @@
 import { test, expect } from "@jest/globals";
 
-import {
-  formatHpkeBuf,
-  generateP256KeyPair,
-  hpkeDecrypt,
-  hpkeEncrypt,
-} from "../crypto";
+import { formatHpkeBuf, hpkeDecrypt, hpkeEncrypt } from "../hpke";
+import { generateP256KeyPair } from "../p256";
 import {
   encodePurposeBinding,
   importSecretsPurposeBinding,

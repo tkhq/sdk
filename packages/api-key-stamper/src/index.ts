@@ -4,16 +4,25 @@ import {
   uint8ArrayToHexString,
 } from "@turnkey/encoding";
 import { fromDerSignature } from "@turnkey/crypto";
+import {
+  isMlDsaAlgorithm,
+  mlDsaStampFields,
+  type ApiKeyAlgorithm,
+} from "./mldsa";
 
 // Header name for an API key stamp
 const stampHeaderName = "X-Stamp";
 
 export type Runtime = "browser" | "node" | "purejs";
 
+export type { ApiKeyAlgorithm };
+
 export type TApiKeyStamperConfig = {
   apiPublicKey: string;
   apiPrivateKey: string;
   runtimeOverride?: Runtime | undefined;
+  // Defaults to `API_KEY_CURVE_P256`
+  algorithm?: ApiKeyAlgorithm | undefined;
 };
 
 export enum SignatureFormat {
@@ -59,6 +68,8 @@ export const signWithApiKey = async (
     content: string;
     publicKey: string;
     privateKey: string;
+    // Defaults to `API_KEY_CURVE_P256`
+    algorithm?: ApiKeyAlgorithm | undefined;
   },
   runtimeOverride?: Runtime | undefined,
 ): Promise<string> => {
@@ -83,11 +94,20 @@ export class ApiKeyStamper {
   apiPublicKey: string;
   apiPrivateKey: string;
   runtimeOverride?: Runtime | undefined;
+  algorithm: ApiKeyAlgorithm;
 
   constructor(config: TApiKeyStamperConfig) {
     this.apiPublicKey = config.apiPublicKey;
     this.apiPrivateKey = config.apiPrivateKey;
     this.runtimeOverride = config.runtimeOverride;
+    this.algorithm = config.algorithm ?? "API_KEY_CURVE_P256";
+
+    if (
+      this.algorithm !== "API_KEY_CURVE_P256" &&
+      !isMlDsaAlgorithm(this.algorithm)
+    ) {
+      throw new Error(`Unsupported API key algorithm: ${this.algorithm}`);
+    }
   }
 
   async stamp(payload: string) {
@@ -96,15 +116,18 @@ export class ApiKeyStamper {
         publicKey: this.apiPublicKey,
         privateKey: this.apiPrivateKey,
         content: payload,
+        algorithm: this.algorithm,
       },
       this.runtimeOverride,
     );
 
-    const stamp = {
-      publicKey: this.apiPublicKey,
-      scheme: "SIGNATURE_SCHEME_TK_API_P256",
-      signature,
-    };
+    const stamp = isMlDsaAlgorithm(this.algorithm)
+      ? mlDsaStampFields(this.algorithm, this.apiPublicKey, signature)
+      : {
+          publicKey: this.apiPublicKey,
+          scheme: "SIGNATURE_SCHEME_TK_API_P256",
+          signature,
+        };
 
     return {
       stampHeaderName,
@@ -113,6 +136,10 @@ export class ApiKeyStamper {
   }
 
   async sign(payload: string, format: SignatureFormat) {
+    if (this.algorithm !== "API_KEY_CURVE_P256") {
+      throw new Error("sign only supports P-256 API keys");
+    }
+
     switch (format) {
       case SignatureFormat.Raw: {
         const derSignature = await signWithApiKey(

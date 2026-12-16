@@ -17,12 +17,11 @@ import {
 } from "./constants";
 import {
   formatHpkeBuf,
-  fromDerSignature,
   hpkeDecrypt,
   hpkeEncrypt,
   quorumKeyEncrypt,
-  uncompressRawPublicKey,
-} from "./crypto";
+} from "./hpke";
+import { fromDerSignature, uncompressRawPublicKey } from "./p256";
 
 import { p256 } from "@noble/curves/p256";
 import { ed25519 } from "@noble/curves/ed25519";
