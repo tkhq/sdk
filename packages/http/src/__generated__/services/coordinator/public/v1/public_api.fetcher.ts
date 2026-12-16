@@ -779,7 +779,7 @@ export type TGetIpAllowlistBody =
 /**
  * Get IP Allowlist
  *
- * Get IP allowlist and rules for an organization.
+ * Get one IP allowlist policy. public_key is required for an API key policy and absent for an organization policy.
  *
  * `POST /public/v1/query/get_ip_allowlist`
  */
@@ -2930,6 +2930,58 @@ export const signGetFiatOnRampQuotes = (
   });
 
 /**
+ * `POST /public/v1/query/list_ip_allowlists`
+ */
+export type TListIpAllowlistsResponse =
+  operations["PublicApiService_ListIpAllowlists"]["responses"]["200"]["schema"];
+
+/**
+ * `POST /public/v1/query/list_ip_allowlists`
+ */
+export type TListIpAllowlistsInput = { body: TListIpAllowlistsBody };
+
+/**
+ * `POST /public/v1/query/list_ip_allowlists`
+ */
+export type TListIpAllowlistsBody =
+  operations["PublicApiService_ListIpAllowlists"]["parameters"]["body"]["body"];
+
+/**
+ * List IP Allowlists
+ *
+ * List IP allowlist policies. An omitted type returns both.
+ *
+ * `POST /public/v1/query/list_ip_allowlists`
+ */
+export const listIpAllowlists = (input: TListIpAllowlistsInput) =>
+  request<
+    TListIpAllowlistsResponse,
+    TListIpAllowlistsBody,
+    never,
+    never,
+    never
+  >({
+    uri: "/public/v1/query/list_ip_allowlists",
+    method: "POST",
+    body: input.body,
+  });
+
+/**
+ * Request a WebAuthn assertion and return a signed `ListIpAllowlists` request, ready to be POSTed to Turnkey.
+ *
+ * See {@link ListIpAllowlists}
+ */
+export const signListIpAllowlists = (
+  input: TListIpAllowlistsInput,
+  options?: TurnkeyCredentialRequestOptions,
+) =>
+  signedRequest<TListIpAllowlistsBody, never, never>({
+    uri: "/public/v1/query/list_ip_allowlists",
+    body: input.body,
+    options,
+  });
+
+/**
  * `POST /public/v1/query/list_oauth2_credentials`
  */
 export type TListOauth2CredentialsResponse =
@@ -4646,6 +4698,58 @@ export const signCreateInvitations = (
   });
 
 /**
+ * `POST /public/v1/submit/create_ip_allowlists`
+ */
+export type TCreateIpAllowlistsResponse =
+  operations["PublicApiService_CreateIpAllowlists"]["responses"]["200"]["schema"];
+
+/**
+ * `POST /public/v1/submit/create_ip_allowlists`
+ */
+export type TCreateIpAllowlistsInput = { body: TCreateIpAllowlistsBody };
+
+/**
+ * `POST /public/v1/submit/create_ip_allowlists`
+ */
+export type TCreateIpAllowlistsBody =
+  operations["PublicApiService_CreateIpAllowlists"]["parameters"]["body"]["body"];
+
+/**
+ * Create IP Allowlists
+ *
+ * Create IP allowlist policies. An API key policy replaces the organization policy for that key.
+ *
+ * `POST /public/v1/submit/create_ip_allowlists`
+ */
+export const createIpAllowlists = (input: TCreateIpAllowlistsInput) =>
+  request<
+    TCreateIpAllowlistsResponse,
+    TCreateIpAllowlistsBody,
+    never,
+    never,
+    never
+  >({
+    uri: "/public/v1/submit/create_ip_allowlists",
+    method: "POST",
+    body: input.body,
+  });
+
+/**
+ * Request a WebAuthn assertion and return a signed `CreateIpAllowlists` request, ready to be POSTed to Turnkey.
+ *
+ * See {@link CreateIpAllowlists}
+ */
+export const signCreateIpAllowlists = (
+  input: TCreateIpAllowlistsInput,
+  options?: TurnkeyCredentialRequestOptions,
+) =>
+  signedRequest<TCreateIpAllowlistsBody, never, never>({
+    uri: "/public/v1/submit/create_ip_allowlists",
+    body: input.body,
+    options,
+  });
+
+/**
  * `POST /public/v1/submit/create_mfa_policy`
  */
 export type TCreateMfaPolicyResponse =
@@ -6167,6 +6271,58 @@ export const signDeleteInvitation = (
 ) =>
   signedRequest<TDeleteInvitationBody, never, never>({
     uri: "/public/v1/submit/delete_invitation",
+    body: input.body,
+    options,
+  });
+
+/**
+ * `POST /public/v1/submit/delete_ip_allowlists`
+ */
+export type TDeleteIpAllowlistsResponse =
+  operations["PublicApiService_DeleteIpAllowlists"]["responses"]["200"]["schema"];
+
+/**
+ * `POST /public/v1/submit/delete_ip_allowlists`
+ */
+export type TDeleteIpAllowlistsInput = { body: TDeleteIpAllowlistsBody };
+
+/**
+ * `POST /public/v1/submit/delete_ip_allowlists`
+ */
+export type TDeleteIpAllowlistsBody =
+  operations["PublicApiService_DeleteIpAllowlists"]["parameters"]["body"]["body"];
+
+/**
+ * Delete IP Allowlists
+ *
+ * Delete IP allowlist policies and their CIDRs.
+ *
+ * `POST /public/v1/submit/delete_ip_allowlists`
+ */
+export const deleteIpAllowlists = (input: TDeleteIpAllowlistsInput) =>
+  request<
+    TDeleteIpAllowlistsResponse,
+    TDeleteIpAllowlistsBody,
+    never,
+    never,
+    never
+  >({
+    uri: "/public/v1/submit/delete_ip_allowlists",
+    method: "POST",
+    body: input.body,
+  });
+
+/**
+ * Request a WebAuthn assertion and return a signed `DeleteIpAllowlists` request, ready to be POSTed to Turnkey.
+ *
+ * See {@link DeleteIpAllowlists}
+ */
+export const signDeleteIpAllowlists = (
+  input: TDeleteIpAllowlistsInput,
+  options?: TurnkeyCredentialRequestOptions,
+) =>
+  signedRequest<TDeleteIpAllowlistsBody, never, never>({
+    uri: "/public/v1/submit/delete_ip_allowlists",
     body: input.body,
     options,
   });
@@ -9066,6 +9222,62 @@ export const signSetIpAllowlist = (
   });
 
 /**
+ * `POST /public/v1/submit/set_ip_allowlist_enforcement`
+ */
+export type TSetIpAllowlistEnforcementResponse =
+  operations["PublicApiService_SetIpAllowlistEnforcement"]["responses"]["200"]["schema"];
+
+/**
+ * `POST /public/v1/submit/set_ip_allowlist_enforcement`
+ */
+export type TSetIpAllowlistEnforcementInput = {
+  body: TSetIpAllowlistEnforcementBody;
+};
+
+/**
+ * `POST /public/v1/submit/set_ip_allowlist_enforcement`
+ */
+export type TSetIpAllowlistEnforcementBody =
+  operations["PublicApiService_SetIpAllowlistEnforcement"]["parameters"]["body"]["body"];
+
+/**
+ * Set IP Allowlist Enforcement
+ *
+ * Set whether an IP allowlist policy is enforced.
+ *
+ * `POST /public/v1/submit/set_ip_allowlist_enforcement`
+ */
+export const setIpAllowlistEnforcement = (
+  input: TSetIpAllowlistEnforcementInput,
+) =>
+  request<
+    TSetIpAllowlistEnforcementResponse,
+    TSetIpAllowlistEnforcementBody,
+    never,
+    never,
+    never
+  >({
+    uri: "/public/v1/submit/set_ip_allowlist_enforcement",
+    method: "POST",
+    body: input.body,
+  });
+
+/**
+ * Request a WebAuthn assertion and return a signed `SetIpAllowlistEnforcement` request, ready to be POSTed to Turnkey.
+ *
+ * See {@link SetIpAllowlistEnforcement}
+ */
+export const signSetIpAllowlistEnforcement = (
+  input: TSetIpAllowlistEnforcementInput,
+  options?: TurnkeyCredentialRequestOptions,
+) =>
+  signedRequest<TSetIpAllowlistEnforcementBody, never, never>({
+    uri: "/public/v1/submit/set_ip_allowlist_enforcement",
+    body: input.body,
+    options,
+  });
+
+/**
  * `POST /public/v1/submit/set_organization_feature`
  */
 export type TSetOrganizationFeatureResponse =
@@ -9618,6 +9830,58 @@ export const signStampLogin = (
   });
 
 /**
+ * `POST /public/v1/submit/tron_send_transaction`
+ */
+export type TTronSendTransactionResponse =
+  operations["PublicApiService_TronSendTransaction"]["responses"]["200"]["schema"];
+
+/**
+ * `POST /public/v1/submit/tron_send_transaction`
+ */
+export type TTronSendTransactionInput = { body: TTronSendTransactionBody };
+
+/**
+ * `POST /public/v1/submit/tron_send_transaction`
+ */
+export type TTronSendTransactionBody =
+  operations["PublicApiService_TronSendTransaction"]["parameters"]["body"]["body"];
+
+/**
+ * Broadcast Tron transaction
+ *
+ * Submit a transaction intent describing a Tron transaction you would like to sign and broadcast.
+ *
+ * `POST /public/v1/submit/tron_send_transaction`
+ */
+export const tronSendTransaction = (input: TTronSendTransactionInput) =>
+  request<
+    TTronSendTransactionResponse,
+    TTronSendTransactionBody,
+    never,
+    never,
+    never
+  >({
+    uri: "/public/v1/submit/tron_send_transaction",
+    method: "POST",
+    body: input.body,
+  });
+
+/**
+ * Request a WebAuthn assertion and return a signed `TronSendTransaction` request, ready to be POSTed to Turnkey.
+ *
+ * See {@link TronSendTransaction}
+ */
+export const signTronSendTransaction = (
+  input: TTronSendTransactionInput,
+  options?: TurnkeyCredentialRequestOptions,
+) =>
+  signedRequest<TTronSendTransactionBody, never, never>({
+    uri: "/public/v1/submit/tron_send_transaction",
+    body: input.body,
+    options,
+  });
+
+/**
  * `POST /public/v1/submit/update_fiat_on_ramp_credential`
  *
  * @deprecated
@@ -9735,6 +9999,60 @@ export const signUpdateFiatRampCredential = (
 ) =>
   signedRequest<TUpdateFiatRampCredentialBody, never, never>({
     uri: "/public/v1/submit/update_fiat_ramp_credential",
+    body: input.body,
+    options,
+  });
+
+/**
+ * `POST /public/v1/submit/update_ip_allowlist_rules`
+ */
+export type TUpdateIpAllowlistRulesResponse =
+  operations["PublicApiService_UpdateIpAllowlistRules"]["responses"]["200"]["schema"];
+
+/**
+ * `POST /public/v1/submit/update_ip_allowlist_rules`
+ */
+export type TUpdateIpAllowlistRulesInput = {
+  body: TUpdateIpAllowlistRulesBody;
+};
+
+/**
+ * `POST /public/v1/submit/update_ip_allowlist_rules`
+ */
+export type TUpdateIpAllowlistRulesBody =
+  operations["PublicApiService_UpdateIpAllowlistRules"]["parameters"]["body"]["body"];
+
+/**
+ * Update IP Allowlist Rules
+ *
+ * Add and remove CIDRs on an IP allowlist policy.
+ *
+ * `POST /public/v1/submit/update_ip_allowlist_rules`
+ */
+export const updateIpAllowlistRules = (input: TUpdateIpAllowlistRulesInput) =>
+  request<
+    TUpdateIpAllowlistRulesResponse,
+    TUpdateIpAllowlistRulesBody,
+    never,
+    never,
+    never
+  >({
+    uri: "/public/v1/submit/update_ip_allowlist_rules",
+    method: "POST",
+    body: input.body,
+  });
+
+/**
+ * Request a WebAuthn assertion and return a signed `UpdateIpAllowlistRules` request, ready to be POSTed to Turnkey.
+ *
+ * See {@link UpdateIpAllowlistRules}
+ */
+export const signUpdateIpAllowlistRules = (
+  input: TUpdateIpAllowlistRulesInput,
+  options?: TurnkeyCredentialRequestOptions,
+) =>
+  signedRequest<TUpdateIpAllowlistRulesBody, never, never>({
+    uri: "/public/v1/submit/update_ip_allowlist_rules",
     body: input.body,
     options,
   });
