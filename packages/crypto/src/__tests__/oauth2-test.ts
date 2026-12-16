@@ -6,7 +6,8 @@ import {
   uint8ArrayToHexString,
 } from "@turnkey/encoding";
 
-import { generateP256KeyPair, hpkeDecrypt } from "../crypto";
+import { hpkeDecrypt } from "../hpke";
+import { generateP256KeyPair } from "../p256";
 import {
   encryptOauth2ToBundle,
   oauth2AuthenticatePurposeBinding,

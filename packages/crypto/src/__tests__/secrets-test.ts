@@ -2,7 +2,7 @@ import { test, expect } from "@jest/globals";
 import * as fs from "fs";
 import * as path from "path";
 
-import { hpkeDecrypt } from "../crypto";
+import { hpkeDecrypt } from "../hpke";
 import { decryptSecretBundle, importSecretsPurposeBinding } from "../turnkey";
 import {
   uint8ArrayFromHexString,

@@ -1,12 +1,18 @@
 /// <reference lib="dom" />
 import { convertTurnkeyApiKeyToJwk } from "./utils";
 import { uint8ArrayToHexString } from "@turnkey/encoding";
+import { signMlDsaApiKey, type ApiKeyAlgorithm } from "./mldsa";
 
 export const signWithApiKey = async (input: {
   content: string;
   publicKey: string;
   privateKey: string;
+  algorithm?: ApiKeyAlgorithm | undefined;
 }): Promise<string> => {
+  if (input.algorithm != null && input.algorithm !== "API_KEY_CURVE_P256") {
+    return signMlDsaApiKey(input.algorithm, input);
+  }
+
   const { content, publicKey, privateKey } = input;
 
   const key = await importTurnkeyApiKey({
