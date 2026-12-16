@@ -1922,6 +1922,38 @@ export class TurnkeySDKClientBase {
     };
   };
 
+  listIpAllowlists = async (
+    input: SdkApiTypes.TListIpAllowlistsBody,
+  ): Promise<SdkApiTypes.TListIpAllowlistsResponse> => {
+    return this.request("/public/v1/query/list_ip_allowlists", {
+      ...input,
+      organizationId: input.organizationId ?? this.config.organizationId,
+    });
+  };
+
+  stampListIpAllowlists = async (
+    input: SdkApiTypes.TListIpAllowlistsBody,
+  ): Promise<TSignedRequest | undefined> => {
+    if (!this.stamper) {
+      return undefined;
+    }
+
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/query/list_ip_allowlists";
+    const body = {
+      ...input,
+      organizationId: input.organizationId ?? this.config.organizationId,
+    };
+
+    const stringifiedBody = JSON.stringify(body);
+    const stamp = await this.stamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
   listOauth2Credentials = async (
     input: SdkApiTypes.TListOauth2CredentialsBody,
   ): Promise<SdkApiTypes.TListOauth2CredentialsResponse> => {
@@ -3035,6 +3067,48 @@ export class TurnkeySDKClientBase {
       organizationId: organizationId ?? this.config.organizationId,
       timestampMs: timestampMs ?? String(Date.now()),
       type: "ACTIVITY_TYPE_CREATE_INVITATIONS",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await this.stamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  createIpAllowlists = async (
+    input: SdkApiTypes.TCreateIpAllowlistsBody,
+  ): Promise<SdkApiTypes.TCreateIpAllowlistsResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+    return this.command(
+      "/public/v1/submit/create_ip_allowlists",
+      {
+        parameters: rest,
+        organizationId: organizationId ?? this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        type: "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS",
+      },
+      "createIpAllowlistsResult",
+    );
+  };
+
+  stampCreateIpAllowlists = async (
+    input: SdkApiTypes.TCreateIpAllowlistsBody,
+  ): Promise<TSignedRequest | undefined> => {
+    if (!this.stamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/create_ip_allowlists";
+    const bodyWithType = {
+      parameters,
+      organizationId: organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS",
     };
 
     const stringifiedBody = JSON.stringify(bodyWithType);
@@ -4252,6 +4326,48 @@ export class TurnkeySDKClientBase {
       organizationId: organizationId ?? this.config.organizationId,
       timestampMs: timestampMs ?? String(Date.now()),
       type: "ACTIVITY_TYPE_DELETE_INVITATION",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await this.stamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  deleteIpAllowlists = async (
+    input: SdkApiTypes.TDeleteIpAllowlistsBody,
+  ): Promise<SdkApiTypes.TDeleteIpAllowlistsResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+    return this.command(
+      "/public/v1/submit/delete_ip_allowlists",
+      {
+        parameters: rest,
+        organizationId: organizationId ?? this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        type: "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS",
+      },
+      "deleteIpAllowlistsResult",
+    );
+  };
+
+  stampDeleteIpAllowlists = async (
+    input: SdkApiTypes.TDeleteIpAllowlistsBody,
+  ): Promise<TSignedRequest | undefined> => {
+    if (!this.stamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/delete_ip_allowlists";
+    const bodyWithType = {
+      parameters,
+      organizationId: organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS",
     };
 
     const stringifiedBody = JSON.stringify(bodyWithType);
@@ -6594,6 +6710,48 @@ export class TurnkeySDKClientBase {
     };
   };
 
+  setIpAllowlistEnforcement = async (
+    input: SdkApiTypes.TSetIpAllowlistEnforcementBody,
+  ): Promise<SdkApiTypes.TSetIpAllowlistEnforcementResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+    return this.command(
+      "/public/v1/submit/set_ip_allowlist_enforcement",
+      {
+        parameters: rest,
+        organizationId: organizationId ?? this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        type: "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT",
+      },
+      "setIpAllowlistEnforcementResult",
+    );
+  };
+
+  stampSetIpAllowlistEnforcement = async (
+    input: SdkApiTypes.TSetIpAllowlistEnforcementBody,
+  ): Promise<TSignedRequest | undefined> => {
+    if (!this.stamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/set_ip_allowlist_enforcement";
+    const bodyWithType = {
+      parameters,
+      organizationId: organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await this.stamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
   setOrganizationFeature = async (
     input: SdkApiTypes.TSetOrganizationFeatureBody,
   ): Promise<SdkApiTypes.TSetOrganizationFeatureResponse> => {
@@ -7130,6 +7288,48 @@ export class TurnkeySDKClientBase {
       organizationId: organizationId ?? this.config.organizationId,
       timestampMs: timestampMs ?? String(Date.now()),
       type: "ACTIVITY_TYPE_UPDATE_FIAT_RAMP_CREDENTIAL",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await this.stamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  updateIpAllowlistRules = async (
+    input: SdkApiTypes.TUpdateIpAllowlistRulesBody,
+  ): Promise<SdkApiTypes.TUpdateIpAllowlistRulesResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+    return this.command(
+      "/public/v1/submit/update_ip_allowlist_rules",
+      {
+        parameters: rest,
+        organizationId: organizationId ?? this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        type: "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES",
+      },
+      "updateIpAllowlistRulesResult",
+    );
+  };
+
+  stampUpdateIpAllowlistRules = async (
+    input: SdkApiTypes.TUpdateIpAllowlistRulesBody,
+  ): Promise<TSignedRequest | undefined> => {
+    if (!this.stamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/update_ip_allowlist_rules";
+    const bodyWithType = {
+      parameters,
+      organizationId: organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES",
     };
 
     const stringifiedBody = JSON.stringify(bodyWithType);

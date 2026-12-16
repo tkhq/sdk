@@ -3061,6 +3061,53 @@ export class TurnkeySDKClientBase {
     };
   };
 
+  listIpAllowlists = async (
+    input: SdkTypes.TListIpAllowlistsBody,
+    stampWith?: StamperType,
+  ): Promise<SdkTypes.TListIpAllowlistsResponse> => {
+    const session = await this.storageManager?.getActiveSession();
+    return this.request(
+      "/public/v1/query/list_ip_allowlists",
+      {
+        ...input,
+        organizationId:
+          input.organizationId ??
+          session?.organizationId ??
+          this.config.organizationId,
+      },
+      stampWith,
+    );
+  };
+
+  stampListIpAllowlists = async (
+    input: SdkTypes.TListIpAllowlistsBody,
+    stampWith?: StamperType,
+  ): Promise<TSignedRequest | undefined> => {
+    const activeStamper = this.getStamper(stampWith);
+    if (!activeStamper) {
+      return undefined;
+    }
+
+    const session = await this.storageManager?.getActiveSession();
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/query/list_ip_allowlists";
+    const body = {
+      ...input,
+      organizationId:
+        input.organizationId ??
+        session?.organizationId ??
+        this.config.organizationId,
+    };
+
+    const stringifiedBody = JSON.stringify(body);
+    const stamp = await activeStamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
   listOauth2Credentials = async (
     input: SdkTypes.TListOauth2CredentialsBody,
     stampWith?: StamperType,
@@ -4665,6 +4712,64 @@ export class TurnkeySDKClientBase {
         organizationId ?? session?.organizationId ?? this.config.organizationId,
       timestampMs: timestampMs ?? String(Date.now()),
       type: "ACTIVITY_TYPE_CREATE_INVITATIONS",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await activeStamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  createIpAllowlists = async (
+    input: SdkTypes.TCreateIpAllowlistsBody,
+    stampWith?: StamperType,
+  ): Promise<SdkTypes.TCreateIpAllowlistsResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+
+    //@ts-ignore - generateAppProofs does not exist on all request types, so we ignore the type error here for those that are missing it
+    const generateAppProofs = input?.generateAppProofs ?? false;
+    const session = await this.storageManager?.getActiveSession();
+
+    return this.activity(
+      "/public/v1/submit/create_ip_allowlists",
+      {
+        parameters: rest,
+        organizationId:
+          organizationId ??
+          session?.organizationId ??
+          this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        generateAppProofs: generateAppProofs ?? false,
+        type: "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS",
+      },
+      "createIpAllowlistsResult",
+      stampWith,
+    );
+  };
+
+  stampCreateIpAllowlists = async (
+    input: SdkTypes.TCreateIpAllowlistsBody,
+    stampWith?: StamperType,
+  ): Promise<TSignedRequest | undefined> => {
+    const activeStamper = this.getStamper(stampWith);
+    if (!activeStamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const session = await this.storageManager?.getActiveSession();
+
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/create_ip_allowlists";
+    const bodyWithType = {
+      parameters,
+      organizationId:
+        organizationId ?? session?.organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS",
     };
 
     const stringifiedBody = JSON.stringify(bodyWithType);
@@ -6346,6 +6451,64 @@ export class TurnkeySDKClientBase {
         organizationId ?? session?.organizationId ?? this.config.organizationId,
       timestampMs: timestampMs ?? String(Date.now()),
       type: "ACTIVITY_TYPE_DELETE_INVITATION",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await activeStamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  deleteIpAllowlists = async (
+    input: SdkTypes.TDeleteIpAllowlistsBody,
+    stampWith?: StamperType,
+  ): Promise<SdkTypes.TDeleteIpAllowlistsResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+
+    //@ts-ignore - generateAppProofs does not exist on all request types, so we ignore the type error here for those that are missing it
+    const generateAppProofs = input?.generateAppProofs ?? false;
+    const session = await this.storageManager?.getActiveSession();
+
+    return this.activity(
+      "/public/v1/submit/delete_ip_allowlists",
+      {
+        parameters: rest,
+        organizationId:
+          organizationId ??
+          session?.organizationId ??
+          this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        generateAppProofs: generateAppProofs ?? false,
+        type: "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS",
+      },
+      "deleteIpAllowlistsResult",
+      stampWith,
+    );
+  };
+
+  stampDeleteIpAllowlists = async (
+    input: SdkTypes.TDeleteIpAllowlistsBody,
+    stampWith?: StamperType,
+  ): Promise<TSignedRequest | undefined> => {
+    const activeStamper = this.getStamper(stampWith);
+    if (!activeStamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const session = await this.storageManager?.getActiveSession();
+
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/delete_ip_allowlists";
+    const bodyWithType = {
+      parameters,
+      organizationId:
+        organizationId ?? session?.organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS",
     };
 
     const stringifiedBody = JSON.stringify(bodyWithType);
@@ -9526,6 +9689,64 @@ export class TurnkeySDKClientBase {
     };
   };
 
+  setIpAllowlistEnforcement = async (
+    input: SdkTypes.TSetIpAllowlistEnforcementBody,
+    stampWith?: StamperType,
+  ): Promise<SdkTypes.TSetIpAllowlistEnforcementResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+
+    //@ts-ignore - generateAppProofs does not exist on all request types, so we ignore the type error here for those that are missing it
+    const generateAppProofs = input?.generateAppProofs ?? false;
+    const session = await this.storageManager?.getActiveSession();
+
+    return this.activity(
+      "/public/v1/submit/set_ip_allowlist_enforcement",
+      {
+        parameters: rest,
+        organizationId:
+          organizationId ??
+          session?.organizationId ??
+          this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        generateAppProofs: generateAppProofs ?? false,
+        type: "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT",
+      },
+      "setIpAllowlistEnforcementResult",
+      stampWith,
+    );
+  };
+
+  stampSetIpAllowlistEnforcement = async (
+    input: SdkTypes.TSetIpAllowlistEnforcementBody,
+    stampWith?: StamperType,
+  ): Promise<TSignedRequest | undefined> => {
+    const activeStamper = this.getStamper(stampWith);
+    if (!activeStamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const session = await this.storageManager?.getActiveSession();
+
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/set_ip_allowlist_enforcement";
+    const bodyWithType = {
+      parameters,
+      organizationId:
+        organizationId ?? session?.organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await activeStamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
   setOrganizationFeature = async (
     input: SdkTypes.TSetOrganizationFeatureBody,
     stampWith?: StamperType,
@@ -10212,6 +10433,64 @@ export class TurnkeySDKClientBase {
         organizationId ?? session?.organizationId ?? this.config.organizationId,
       timestampMs: timestampMs ?? String(Date.now()),
       type: "ACTIVITY_TYPE_UPDATE_FIAT_RAMP_CREDENTIAL",
+    };
+
+    const stringifiedBody = JSON.stringify(bodyWithType);
+    const stamp = await activeStamper.stamp(stringifiedBody);
+    return {
+      body: stringifiedBody,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  updateIpAllowlistRules = async (
+    input: SdkTypes.TUpdateIpAllowlistRulesBody,
+    stampWith?: StamperType,
+  ): Promise<SdkTypes.TUpdateIpAllowlistRulesResponse> => {
+    const { organizationId, timestampMs, ...rest } = input;
+
+    //@ts-ignore - generateAppProofs does not exist on all request types, so we ignore the type error here for those that are missing it
+    const generateAppProofs = input?.generateAppProofs ?? false;
+    const session = await this.storageManager?.getActiveSession();
+
+    return this.activity(
+      "/public/v1/submit/update_ip_allowlist_rules",
+      {
+        parameters: rest,
+        organizationId:
+          organizationId ??
+          session?.organizationId ??
+          this.config.organizationId,
+        timestampMs: timestampMs ?? String(Date.now()),
+        generateAppProofs: generateAppProofs ?? false,
+        type: "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES",
+      },
+      "updateIpAllowlistRulesResult",
+      stampWith,
+    );
+  };
+
+  stampUpdateIpAllowlistRules = async (
+    input: SdkTypes.TUpdateIpAllowlistRulesBody,
+    stampWith?: StamperType,
+  ): Promise<TSignedRequest | undefined> => {
+    const activeStamper = this.getStamper(stampWith);
+    if (!activeStamper) {
+      return undefined;
+    }
+
+    const { organizationId, timestampMs, ...parameters } = input;
+    const session = await this.storageManager?.getActiveSession();
+
+    const fullUrl =
+      this.config.apiBaseUrl + "/public/v1/submit/update_ip_allowlist_rules";
+    const bodyWithType = {
+      parameters,
+      organizationId:
+        organizationId ?? session?.organizationId ?? this.config.organizationId,
+      timestampMs: timestampMs ?? String(Date.now()),
+      type: "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES",
     };
 
     const stringifiedBody = JSON.stringify(bodyWithType);
@@ -11559,6 +11838,12 @@ export class TurnkeySDKClientBase {
     input: SdkTypes.ProxyTVerifyOtpV2Body,
   ): Promise<SdkTypes.ProxyTVerifyOtpV2Response> => {
     return this.authProxyRequest("/v1/otp_verify_v2", input);
+  };
+
+  proxyVerifyOtpV3 = async (
+    input: SdkTypes.ProxyTVerifyOtpV3Body,
+  ): Promise<SdkTypes.ProxyTVerifyOtpV3Response> => {
+    return this.authProxyRequest("/v1/otp_verify_v3", input);
   };
 
   proxySignup = async (

@@ -563,7 +563,7 @@
     "/public/v1/query/get_ip_allowlist": {
       "post": {
         "summary": "Get IP Allowlist",
-        "description": "Get IP allowlist and rules for an organization.",
+        "description": "Get one IP allowlist policy. public_key is required for an API key policy and absent for an organization policy.",
         "operationId": "PublicApiService_GetIpAllowlist",
         "responses": {
           "200": {
@@ -1936,6 +1936,38 @@
         "tags": ["On Ramp"]
       }
     },
+    "/public/v1/query/list_ip_allowlists": {
+      "post": {
+        "summary": "List IP Allowlists",
+        "description": "List IP allowlist policies. An omitted type returns both.",
+        "operationId": "PublicApiService_ListIpAllowlists",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListIpAllowlistsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ListIpAllowlistsRequest"
+            }
+          }
+        ],
+        "tags": ["IP Allowlist"]
+      }
+    },
     "/public/v1/query/list_oauth2_credentials": {
       "post": {
         "summary": "List OAuth 2.0 credentials",
@@ -3025,6 +3057,38 @@
         "tags": ["Invitations"]
       }
     },
+    "/public/v1/submit/create_ip_allowlists": {
+      "post": {
+        "summary": "Create IP Allowlists",
+        "description": "Create IP allowlist policies. An API key policy replaces the organization policy for that key.",
+        "operationId": "PublicApiService_CreateIpAllowlists",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ActivityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreateIpAllowlistsRequest"
+            }
+          }
+        ],
+        "tags": ["IP Allowlist"]
+      }
+    },
     "/public/v1/submit/create_mfa_policy": {
       "post": {
         "summary": "Create MFA policy",
@@ -3983,6 +4047,38 @@
           }
         ],
         "tags": ["Invitations"]
+      }
+    },
+    "/public/v1/submit/delete_ip_allowlists": {
+      "post": {
+        "summary": "Delete IP Allowlists",
+        "description": "Delete IP allowlist policies and their CIDRs.",
+        "operationId": "PublicApiService_DeleteIpAllowlists",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ActivityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DeleteIpAllowlistsRequest"
+            }
+          }
+        ],
+        "tags": ["IP Allowlist"]
       }
     },
     "/public/v1/submit/delete_mfa_policy": {
@@ -5842,6 +5938,38 @@
         "tags": ["IP Allowlist"]
       }
     },
+    "/public/v1/submit/set_ip_allowlist_enforcement": {
+      "post": {
+        "summary": "Set IP Allowlist Enforcement",
+        "description": "Set whether an IP allowlist policy is enforced.",
+        "operationId": "PublicApiService_SetIpAllowlistEnforcement",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ActivityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SetIpAllowlistEnforcementRequest"
+            }
+          }
+        ],
+        "tags": ["IP Allowlist"]
+      }
+    },
     "/public/v1/submit/set_organization_feature": {
       "post": {
         "summary": "Set organization feature",
@@ -6194,6 +6322,38 @@
         "tags": ["Sessions"]
       }
     },
+    "/public/v1/submit/tron_send_transaction": {
+      "post": {
+        "summary": "Broadcast Tron transaction",
+        "description": "Submit a transaction intent describing a Tron transaction you would like to sign and broadcast.",
+        "operationId": "PublicApiService_TronSendTransaction",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ActivityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1TronSendTransactionRequest"
+            }
+          }
+        ],
+        "tags": ["Broadcasting"]
+      }
+    },
     "/public/v1/submit/update_fiat_on_ramp_credential": {
       "post": {
         "summary": "Update a Fiat On Ramp credential",
@@ -6257,6 +6417,38 @@
           }
         ],
         "tags": ["On Ramp"]
+      }
+    },
+    "/public/v1/submit/update_ip_allowlist_rules": {
+      "post": {
+        "summary": "Update IP Allowlist Rules",
+        "description": "Add and remove CIDRs on an IP allowlist policy.",
+        "operationId": "PublicApiService_UpdateIpAllowlistRules",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ActivityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateIpAllowlistRulesRequest"
+            }
+          }
+        ],
+        "tags": ["IP Allowlist"]
       }
     },
     "/public/v1/submit/update_mfa_policy": {
@@ -7274,6 +7466,22 @@
         }
       }
     },
+    "immutablemodelsv1SignatureScheme": {
+      "type": "string",
+      "enum": [
+        "SIGNATURE_SCHEME_TK_API_P256",
+        "SIGNATURE_SCHEME_TK_WEBAUTHN",
+        "SIGNATURE_SCHEME_TK_QUORUM_P256",
+        "SIGNATURE_SCHEME_TK_API_SECP256K1",
+        "SIGNATURE_SCHEME_TK_API_ED25519",
+        "SIGNATURE_SCHEME_TK_API_SECP256K1_EIP191",
+        "SIGNATURE_SCHEME_TK_ATTESTED_P256",
+        "SIGNATURE_SCHEME_TK_QUORUM_P256_SIGNING_KEY",
+        "SIGNATURE_SCHEME_TK_SIGNED_BLOB_P256",
+        "SIGNATURE_SCHEME_TK_API_ML_DSA_44",
+        "SIGNATURE_SCHEME_EXTERNAL_SIGNER_P256"
+      ]
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -7675,7 +7883,13 @@
         "ACTIVITY_TYPE_ADD_NOTIFICATION_DOMAINS",
         "ACTIVITY_TYPE_DELETE_NOTIFICATION_DOMAINS",
         "ACTIVITY_TYPE_INIT_OAUTH2_AUTHENTICATE",
-        "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2"
+        "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2",
+        "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS",
+        "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES",
+        "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT",
+        "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS",
+        "ACTIVITY_TYPE_VERIFY_OTP_V3",
+        "ACTIVITY_TYPE_TRON_SEND_TRANSACTION"
       ]
     },
     "v1AddNotificationDomainsIntent": {
@@ -7777,7 +7991,8 @@
       "enum": [
         "API_KEY_CURVE_P256",
         "API_KEY_CURVE_SECP256K1",
-        "API_KEY_CURVE_ED25519"
+        "API_KEY_CURVE_ED25519",
+        "API_KEY_CURVE_ML_DSA_44"
       ]
     },
     "v1ApiKeyParamsV2": {
@@ -8060,7 +8275,8 @@
         "AUTHENTICATION_TYPE_API_KEY",
         "AUTHENTICATION_TYPE_OAUTH",
         "AUTHENTICATION_TYPE_SESSION",
-        "AUTHENTICATION_TYPE_WALLET"
+        "AUTHENTICATION_TYPE_WALLET",
+        "AUTHENTICATION_TYPE_EXTERNAL_SIGNER"
       ]
     },
     "v1Authenticator": {
@@ -8377,6 +8593,16 @@
           "$ref": "#/definitions/externaldatav1Quorum"
         }
       }
+    },
+    "v1Confirmation": {
+      "type": "object",
+      "properties": {
+        "jwk": {
+          "$ref": "#/definitions/v1JsonWebKey",
+          "description": "Ephemeral P-256 public key."
+        }
+      },
+      "required": ["jwk"]
     },
     "v1CreateApiKeysIntent": {
       "type": "object",
@@ -8902,6 +9128,57 @@
         }
       },
       "required": ["invitationIds"]
+    },
+    "v1CreateIpAllowlistsIntent": {
+      "type": "object",
+      "properties": {
+        "allowlists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1IpAllowlistParams"
+          },
+          "description": "Policies to create."
+        }
+      },
+      "required": ["allowlists"]
+    },
+    "v1CreateIpAllowlistsRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS"]
+        },
+        "timestampMs": {
+          "type": "string",
+          "description": "Timestamp (in milliseconds) of the request, used to verify liveness of user requests."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Unique identifier for a given Organization."
+        },
+        "parameters": {
+          "$ref": "#/definitions/v1CreateIpAllowlistsIntent"
+        },
+        "generateAppProofs": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type", "timestampMs", "organizationId", "parameters"]
+    },
+    "v1CreateIpAllowlistsResult": {
+      "type": "object",
+      "properties": {
+        "allowlistIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiers of the created policies."
+        }
+      },
+      "required": ["allowlistIds"]
     },
     "v1CreateMfaPolicyIntent": {
       "type": "object",
@@ -9473,6 +9750,14 @@
             "$ref": "#/definitions/v1PrivateKeyResult"
           },
           "description": "A list of Private Key IDs and addresses."
+        },
+        "externalSignerEncryptedPrivateKeys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ExternalSignerEncryptedPrivateKey"
+          },
+          "description": "For keys created by an external signer, the encrypted private keys the signer returned, in the same order as private_keys, so the signer's operator can back them up. Empty for keys Turnkey creates."
         }
       },
       "required": ["privateKeys"]
@@ -10396,6 +10681,10 @@
         "fixedRate": {
           "type": "boolean",
           "description": "When true, requests a 1:1 conversion before fees between supported stablecoins. Requires the FEATURE_NAME_SWAP_FIXED_RATE organization feature. Defaults to false."
+        },
+        "evmDataSuffix": {
+          "type": "string",
+          "description": "Hex-encoded ERC-8021 attribution suffix (for example a Base builder code), exactly one schema 0 suffix with a 0x prefix. Turnkey quotes the swap through the Relay Depository, which adds a solver execution fee, and places the suffix at the end of the deposit transaction input. If the route swaps your input token before the deposit and the fill fails, you may receive a refund in the deposited token, less gas costs. Valid only for swaps whose input asset is on an EVM chain."
         }
       },
       "required": ["signWith", "inputToken", "outputToken", "inputAmount"]
@@ -10900,6 +11189,10 @@
         "identifier": {
           "type": "string",
           "description": "Identifier for the Usage Control. Policies reference it as `controls.\u003cidentifier\u003e`. It must be unique within the Organization."
+        },
+        "appliesTo": {
+          "$ref": "#/definitions/v1UsageControlScope",
+          "description": "Scope of the Usage Control. Defines the boundaries within which the Usage Control operates."
         }
       },
       "required": ["name", "dataSource", "budget", "identifier"]
@@ -11347,7 +11640,8 @@
         "CREDENTIAL_TYPE_OTP_AUTH_KEY_P256",
         "CREDENTIAL_TYPE_READ_WRITE_SESSION_KEY_P256",
         "CREDENTIAL_TYPE_OAUTH_KEY_P256",
-        "CREDENTIAL_TYPE_LOGIN"
+        "CREDENTIAL_TYPE_LOGIN",
+        "CREDENTIAL_TYPE_API_KEY_ML_DSA_44"
       ]
     },
     "v1Curve": {
@@ -11607,6 +11901,46 @@
         }
       },
       "required": ["invitationId"]
+    },
+    "v1DeleteIpAllowlistsIntent": {
+      "type": "object",
+      "properties": {
+        "allowlistIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Policies to delete, with their CIDRs."
+        }
+      },
+      "required": ["allowlistIds"]
+    },
+    "v1DeleteIpAllowlistsRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS"]
+        },
+        "timestampMs": {
+          "type": "string",
+          "description": "Timestamp (in milliseconds) of the request, used to verify liveness of user requests."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Unique identifier for a given Organization."
+        },
+        "parameters": {
+          "$ref": "#/definitions/v1DeleteIpAllowlistsIntent"
+        },
+        "generateAppProofs": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type", "timestampMs", "organizationId", "parameters"]
+    },
+    "v1DeleteIpAllowlistsResult": {
+      "type": "object"
     },
     "v1DeleteMfaPolicyIntent": {
       "type": "object",
@@ -12667,6 +13001,10 @@
         "sponsor": {
           "type": "boolean",
           "description": "Whether to sponsor this transaction via Gas Station."
+        },
+        "evmDataSuffix": {
+          "type": "string",
+          "description": "Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only."
         }
       },
       "required": ["signWith", "caip2"]
@@ -12815,6 +13153,10 @@
         "sponsor": {
           "type": "boolean",
           "description": "Whether to sponsor this transaction via Gas Station."
+        },
+        "evmDataSuffix": {
+          "type": "string",
+          "description": "Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only."
         }
       },
       "required": ["wrapperAddress", "signWith", "assets", "caip2"]
@@ -13296,6 +13638,10 @@
         "amountValue": {
           "type": "string",
           "description": "The amount of the underlying asset to withdraw, in raw on-chain units. Pass 'MAX' to withdraw the entire position."
+        },
+        "evmDataSuffix": {
+          "type": "string",
+          "description": "Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only."
         }
       },
       "required": ["wrapperAddress", "signWith", "caip2", "amountValue"]
@@ -14406,6 +14752,10 @@
         "fixedRate": {
           "type": "boolean",
           "description": "When true, requests a 1:1 conversion before fees between supported stablecoins. Requires the FEATURE_NAME_SWAP_FIXED_RATE organization feature. Defaults to false."
+        },
+        "evmDataSuffix": {
+          "type": "string",
+          "description": "Hex-encoded ERC-8021 attribution suffix (for example a Base builder code), exactly one schema 0 suffix with a 0x prefix. Turnkey quotes the swap through the Relay Depository, which adds a solver execution fee, and places the suffix at the end of the deposit transaction input. If the route swaps your input token before the deposit and the fill fails, you may receive a refund in the deposited token, less gas costs. Valid only for swaps whose input asset is on an EVM chain."
         }
       },
       "required": ["signWith"]
@@ -14705,6 +15055,33 @@
         }
       },
       "required": ["walletId", "exportBundle"]
+    },
+    "v1ExternalSignerEncryptedPrivateKey": {
+      "type": "object",
+      "properties": {
+        "privateKeyId": {
+          "type": "string",
+          "description": "Unique identifier for the Private Key."
+        },
+        "wrappingKeyId": {
+          "type": "string",
+          "description": "Identifier of the external signer's key that wraps the private key."
+        },
+        "wrappedPrivateKey": {
+          "type": "string",
+          "description": "The private key, encrypted under the wrapping key, as the external signer encoded it."
+        },
+        "signedKeyRecord": {
+          "$ref": "#/definitions/v1Signature",
+          "description": "The key record signed by the external signer, which holds the wrapping key ID and the wrapped private key. Verify it with the signer's public key before trusting the plain fields."
+        }
+      },
+      "required": [
+        "privateKeyId",
+        "wrappingKeyId",
+        "wrappedPrivateKey",
+        "signedKeyRecord"
+      ]
     },
     "v1Feature": {
       "type": "object",
@@ -15761,12 +16138,16 @@
           "type": "string",
           "description": "Unique identifier for a given Organization."
         },
+        "allowlistType": {
+          "$ref": "#/definitions/v1IpAllowlistType",
+          "description": "An organization policy applies to that organization only. An API key policy applies to the organization family."
+        },
         "publicKey": {
           "type": "string",
-          "description": "If provided, return only the allowlist for this specific API key."
+          "description": "Required for an API key policy. Absent for an organization policy."
         }
       },
-      "required": ["organizationId"]
+      "required": ["organizationId", "allowlistType"]
     },
     "v1GetIpAllowlistResponse": {
       "type": "object",
@@ -18741,6 +19122,24 @@
         },
         "oauth2AuthenticateIntentV2": {
           "$ref": "#/definitions/v1Oauth2AuthenticateIntentV2"
+        },
+        "createIpAllowlistsIntent": {
+          "$ref": "#/definitions/v1CreateIpAllowlistsIntent"
+        },
+        "updateIpAllowlistRulesIntent": {
+          "$ref": "#/definitions/v1UpdateIpAllowlistRulesIntent"
+        },
+        "setIpAllowlistEnforcementIntent": {
+          "$ref": "#/definitions/v1SetIpAllowlistEnforcementIntent"
+        },
+        "deleteIpAllowlistsIntent": {
+          "$ref": "#/definitions/v1DeleteIpAllowlistsIntent"
+        },
+        "verifyOtpIntentV3": {
+          "$ref": "#/definitions/v1VerifyOtpIntentV3"
+        },
+        "tronSendTransactionIntent": {
+          "$ref": "#/definitions/v1TronSendTransactionIntent"
         }
       }
     },
@@ -18843,9 +19242,25 @@
     "v1IpAllowlist": {
       "type": "object",
       "properties": {
+        "id": {
+          "type": "string",
+          "description": "Policy identifier."
+        },
         "organizationId": {
           "type": "string",
-          "description": "Unique identifier for the organization this allowlist belongs to."
+          "description": "Unique identifier for a given Organization."
+        },
+        "allowlistType": {
+          "$ref": "#/definitions/v1IpAllowlistType",
+          "description": "An organization policy applies to that organization only. An API key policy applies to the organization family."
+        },
+        "publicKey": {
+          "type": "string",
+          "description": "Set for an API key policy. Absent for an organization policy."
+        },
+        "enforced": {
+          "type": "boolean",
+          "description": "Whether the policy is enforced."
         },
         "rules": {
           "type": "array",
@@ -18853,22 +19268,26 @@
             "type": "object",
             "$ref": "#/definitions/v1IpAllowlistRule"
           },
-          "description": "List of IP allowlist rules with their metadata."
+          "description": "CIDRs for this policy."
         },
-        "publicKey": {
+        "createdAt": {
           "type": "string",
-          "description": "Public key of the API key this allowlist applies to. Null means the allowlist applies to the entire organization."
+          "description": "Creation timestamp as a millisecond epoch string."
         },
-        "enabled": {
-          "type": "boolean",
-          "description": "Whether the IP allowlist is enabled. Only present for organization-level allowlists. Null for API key-level allowlists (presence of the allowlist implies enablement)."
-        },
-        "onEvaluationError": {
+        "updatedAt": {
           "type": "string",
-          "description": "Behavior when an error occurs during IP allowlist evaluation. Valid values: ALLOW, DENY. Defaults to DENY."
+          "description": "Update timestamp as a millisecond epoch string."
         }
       },
-      "required": ["organizationId", "rules"]
+      "required": [
+        "id",
+        "organizationId",
+        "allowlistType",
+        "enforced",
+        "rules",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "v1IpAllowlistIntentRule": {
       "type": "object",
@@ -18884,23 +19303,75 @@
       },
       "required": ["cidr"]
     },
+    "v1IpAllowlistParams": {
+      "type": "object",
+      "properties": {
+        "allowlistType": {
+          "type": "string",
+          "description": "An organization policy applies to that organization only. An API key policy applies to the organization family."
+        },
+        "publicKey": {
+          "type": "string",
+          "description": "Set for an API key policy. Absent for an organization policy."
+        },
+        "enforced": {
+          "type": "boolean",
+          "description": "Whether the policy is enforced."
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1IpAllowlistIntentRule"
+          },
+          "description": "CIDRs for this policy."
+        }
+      },
+      "required": ["allowlistType", "enforced", "rules"]
+    },
     "v1IpAllowlistRule": {
       "type": "object",
       "properties": {
         "cidr": {
           "type": "string",
-          "description": "CIDR block (e.g., '192.168.1.0/24')."
+          "description": "CIDR block."
         },
         "label": {
           "type": "string",
-          "description": "Optional human-readable label for this rule."
+          "description": "Human-readable label for this CIDR."
         },
         "createdAt": {
           "type": "string",
-          "description": "Creation timestamp as millisecond epoch string."
+          "description": "Creation timestamp as a millisecond epoch string."
         }
       },
-      "required": ["cidr"]
+      "required": ["cidr", "label", "createdAt"]
+    },
+    "v1IpAllowlistType": {
+      "type": "string",
+      "enum": ["IP_ALLOWLIST_TYPE_ORGANIZATION", "IP_ALLOWLIST_TYPE_API_KEY"]
+    },
+    "v1JsonWebKey": {
+      "type": "object",
+      "properties": {
+        "kty": {
+          "type": "string",
+          "description": "Key type. EC."
+        },
+        "crv": {
+          "type": "string",
+          "description": "Curve. P-256."
+        },
+        "x": {
+          "type": "string",
+          "description": "Base64url-encoded X coordinate."
+        },
+        "y": {
+          "type": "string",
+          "description": "Base64url-encoded Y coordinate."
+        }
+      },
+      "required": ["kty", "crv", "x", "y"]
     },
     "v1JwtProfile": {
       "type": "string",
@@ -19164,6 +19635,33 @@
         }
       },
       "required": ["fiatOnRampCredentials"]
+    },
+    "v1ListIpAllowlistsRequest": {
+      "type": "object",
+      "properties": {
+        "organizationId": {
+          "type": "string",
+          "description": "Unique identifier for a given Organization."
+        },
+        "allowlistType": {
+          "$ref": "#/definitions/v1IpAllowlistType",
+          "description": "Omitted, the list returns both."
+        }
+      },
+      "required": ["organizationId"]
+    },
+    "v1ListIpAllowlistsResponse": {
+      "type": "object",
+      "properties": {
+        "allowlists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1IpAllowlist"
+          }
+        }
+      },
+      "required": ["allowlists"]
     },
     "v1ListOauth2CredentialsRequest": {
       "type": "object",
@@ -19599,6 +20097,9 @@
         },
         "tokenUsage": {
           "$ref": "#/definitions/v1TokenUsage"
+        },
+        "verificationClaims": {
+          "$ref": "#/definitions/v1VerificationClaims"
         }
       },
       "required": ["stamp"]
@@ -21357,6 +21858,21 @@
         },
         "initOauth2AuthenticateResult": {
           "$ref": "#/definitions/v1InitOauth2AuthenticateResult"
+        },
+        "createIpAllowlistsResult": {
+          "$ref": "#/definitions/v1CreateIpAllowlistsResult"
+        },
+        "updateIpAllowlistRulesResult": {
+          "$ref": "#/definitions/v1UpdateIpAllowlistRulesResult"
+        },
+        "setIpAllowlistEnforcementResult": {
+          "$ref": "#/definitions/v1SetIpAllowlistEnforcementResult"
+        },
+        "deleteIpAllowlistsResult": {
+          "$ref": "#/definitions/v1DeleteIpAllowlistsResult"
+        },
+        "tronSendTransactionResult": {
+          "$ref": "#/definitions/v1TronSendTransactionResult"
         }
       }
     },
@@ -21731,6 +22247,47 @@
         "updatedAt"
       ]
     },
+    "v1SetIpAllowlistEnforcementIntent": {
+      "type": "object",
+      "properties": {
+        "allowlistId": {
+          "type": "string",
+          "description": "Policy to update."
+        },
+        "enforced": {
+          "type": "boolean",
+          "description": "Whether the policy is enforced."
+        }
+      },
+      "required": ["allowlistId", "enforced"]
+    },
+    "v1SetIpAllowlistEnforcementRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT"]
+        },
+        "timestampMs": {
+          "type": "string",
+          "description": "Timestamp (in milliseconds) of the request, used to verify liveness of user requests."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Unique identifier for a given Organization."
+        },
+        "parameters": {
+          "$ref": "#/definitions/v1SetIpAllowlistEnforcementIntent"
+        },
+        "generateAppProofs": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type", "timestampMs", "organizationId", "parameters"]
+    },
+    "v1SetIpAllowlistEnforcementResult": {
+      "type": "object"
+    },
     "v1SetIpAllowlistIntent": {
       "type": "object",
       "properties": {
@@ -22060,6 +22617,23 @@
         }
       },
       "required": ["signedTransaction"]
+    },
+    "v1Signature": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "$ref": "#/definitions/immutablemodelsv1SignatureScheme"
+        },
+        "publicKey": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        }
+      }
     },
     "v1SignupUsage": {
       "type": "object",
@@ -23093,6 +23667,49 @@
       },
       "required": ["session"]
     },
+    "v1SubjectIdentifier": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string",
+          "description": "Subject shape."
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone_number": {
+          "type": "string"
+        },
+        "credential_id": {
+          "type": "string"
+        },
+        "rp_id": {
+          "type": "string"
+        },
+        "jwk": {
+          "$ref": "#/definitions/v1JsonWebKey"
+        },
+        "iss": {
+          "type": "string"
+        },
+        "sub": {
+          "type": "string"
+        },
+        "aud": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        }
+      },
+      "required": ["format"]
+    },
     "v1SwapCharges": {
       "type": "object",
       "properties": {
@@ -23519,6 +24136,86 @@
         "TRANSPORT_ENCRYPTION_SUITE_ENCLAVE_ENCRYPT_V2"
       ]
     },
+    "v1TronSendTransactionIntent": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "A wallet or private key Tron address (base58, starting with T) to send from. This does not support private key IDs."
+        },
+        "caip2": {
+          "type": "string",
+          "description": "CAIP-2 chain ID (e.g., 'tron:728126428' for Tron mainnet). The reference is the decimal chain id."
+        },
+        "to": {
+          "type": "string",
+          "description": "Recipient Tron address (base58, starting with T). For a contract call, the contract address."
+        },
+        "value": {
+          "type": "string",
+          "description": "Amount of TRX to send, in SUN (1 TRX = 1,000,000 SUN). Required and positive for a transfer; optional call value for a contract call."
+        },
+        "data": {
+          "type": "string",
+          "description": "Hex-encoded call data. When set, the transaction is a contract call to 'to'."
+        },
+        "feeLimit": {
+          "type": "string",
+          "description": "Maximum TRX, in SUN, a contract call may burn to pay for Energy (Tron's equivalent of gas). A cap, not a price: only the Energy used is charged, and staked Energy is used first. A call that needs more fails with OUT_OF_ENERGY. Only valid with data. Omit to have Turnkey estimate it."
+        },
+        "sponsor": {
+          "type": "boolean",
+          "description": "Whether Turnkey pays this transaction's fees. Not supported yet: must be false or unset."
+        },
+        "refBlockId": {
+          "type": "string",
+          "description": "Hex ID (32 bytes) of the block the transaction references, as blockID in a node's getblock or getnowblock response. The transaction is only valid on the network that has this block, until about two days after it. Omit to have Turnkey reference the latest block when it sends."
+        },
+        "expiration": {
+          "type": "string",
+          "description": "Milliseconds since the Unix epoch after which the transaction is invalid. Must be after timestamp; the network rejects one more than 24 hours past its latest block. Omit to have it expire 5 minutes after the newest approval, so the send must follow that approval within 5 minutes."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Milliseconds since the Unix epoch recorded as the transaction's creation time. Omit to use the activity's timestamp."
+        }
+      },
+      "required": ["from", "caip2", "to"]
+    },
+    "v1TronSendTransactionRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ACTIVITY_TYPE_TRON_SEND_TRANSACTION"]
+        },
+        "timestampMs": {
+          "type": "string",
+          "description": "Timestamp (in milliseconds) of the request, used to verify liveness of user requests."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Unique identifier for a given Organization."
+        },
+        "parameters": {
+          "$ref": "#/definitions/v1TronSendTransactionIntent"
+        },
+        "generateAppProofs": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type", "timestampMs", "organizationId", "parameters"]
+    },
+    "v1TronSendTransactionResult": {
+      "type": "object",
+      "properties": {
+        "sendTransactionStatusId": {
+          "type": "string",
+          "description": "The send_transaction_status ID associated with the transaction submission"
+        }
+      },
+      "required": ["sendTransactionStatusId"]
+    },
     "v1TvcApp": {
       "type": "object",
       "properties": {
@@ -23575,6 +24272,13 @@
         "enableStaticEgressIps": {
           "type": "boolean",
           "description": "Whether this TVC app has static egress IPs enabled. Set at app creation."
+        },
+        "staticEgressIps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "All possible shared static egress addresses for this TVC app's environment and region, if app has static IP enabled."
         }
       },
       "required": [
@@ -23590,7 +24294,8 @@
         "publicDomain",
         "enableDebugModeDeployments",
         "region",
-        "enableStaticEgressIps"
+        "enableStaticEgressIps",
+        "staticEgressIps"
       ]
     },
     "v1TvcContainerSpec": {
@@ -24258,6 +24963,58 @@
         }
       },
       "required": ["credentialId"]
+    },
+    "v1UpdateIpAllowlistRulesIntent": {
+      "type": "object",
+      "properties": {
+        "allowlistId": {
+          "type": "string",
+          "description": "Policy to update."
+        },
+        "addRules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1IpAllowlistIntentRule"
+          },
+          "description": "CIDRs to add. May be empty."
+        },
+        "removeRules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CIDRs to remove. May be empty."
+        }
+      },
+      "required": ["allowlistId", "addRules", "removeRules"]
+    },
+    "v1UpdateIpAllowlistRulesRequest": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES"]
+        },
+        "timestampMs": {
+          "type": "string",
+          "description": "Timestamp (in milliseconds) of the request, used to verify liveness of user requests."
+        },
+        "organizationId": {
+          "type": "string",
+          "description": "Unique identifier for a given Organization."
+        },
+        "parameters": {
+          "$ref": "#/definitions/v1UpdateIpAllowlistRulesIntent"
+        },
+        "generateAppProofs": {
+          "type": "boolean"
+        }
+      },
+      "required": ["type", "timestampMs", "organizationId", "parameters"]
+    },
+    "v1UpdateIpAllowlistRulesResult": {
+      "type": "object"
     },
     "v1UpdateMfaPolicyIntent": {
       "type": "object",
@@ -25335,7 +26092,7 @@
         },
         "appliesTo": {
           "$ref": "#/definitions/v1UsageControlScope",
-          "description": "Scope of the usage control. Defines the boundaries within which the Usage Control operates."
+          "description": "Scope of the Usage Control. Defines the boundaries within which the Usage Control operates."
         },
         "createdAt": {
           "$ref": "#/definitions/externaldatav1Timestamp",
@@ -25861,6 +26618,65 @@
         }
       }
     },
+    "v1VerificationClaims": {
+      "type": "object",
+      "properties": {
+        "jti": {
+          "type": "string",
+          "description": "Unique identifier for this verification."
+        },
+        "iss": {
+          "type": "string",
+          "description": "Issuer. https://id.turnkey.com."
+        },
+        "aud": {
+          "type": "string",
+          "description": "Audience. urn:turnkey:org:\u003corganization id\u003e, urn:turnkey:org:\u003cparent organization id\u003e:suborgs, or urn:turnkey:parent-orgs."
+        },
+        "cnf": {
+          "$ref": "#/definitions/v1Confirmation",
+          "description": "Ephemeral P-256 key that signs the attested stamp."
+        },
+        "nonce": {
+          "type": "string",
+          "description": "Hex SHA-256 of the ephemeral P-256 key."
+        },
+        "auth_method": {
+          "type": "string",
+          "description": "Authentication method that was verified."
+        },
+        "sub_id": {
+          "$ref": "#/definitions/v1SubjectIdentifier",
+          "description": "Subject of the verified authentication method. format selects which fields are set."
+        },
+        "scope": {
+          "type": "string",
+          "description": "session_profile:\u003cuuid\u003e. The nil UUID is used when no session profile is set."
+        },
+        "iat": {
+          "type": "string",
+          "format": "int64",
+          "description": "Issued-at time, in seconds since the epoch."
+        },
+        "exp": {
+          "type": "string",
+          "format": "int64",
+          "description": "Expiration time, in seconds since the epoch."
+        }
+      },
+      "required": [
+        "jti",
+        "iss",
+        "aud",
+        "cnf",
+        "nonce",
+        "auth_method",
+        "sub_id",
+        "scope",
+        "iat",
+        "exp"
+      ]
+    },
     "v1VerifyOtpIntent": {
       "type": "object",
       "properties": {
@@ -25893,6 +26709,24 @@
         "encryptedOtpBundle": {
           "type": "string",
           "description": "Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a new Verification Token. Encrypted using the target encryption key provided in the INIT_OTP activity result."
+        },
+        "expirationSeconds": {
+          "type": "string",
+          "description": "Expiration window (in seconds) indicating how long the verification token is valid for. If not provided, a default of 1 hour will be used. Maximum value is 86400 seconds (24 hours)"
+        }
+      },
+      "required": ["otpId", "encryptedOtpBundle"]
+    },
+    "v1VerifyOtpIntentV3": {
+      "type": "object",
+      "properties": {
+        "otpId": {
+          "type": "string",
+          "description": "UUID representing an OTP flow. A new UUID is created for each init OTP activity."
+        },
+        "encryptedOtpBundle": {
+          "type": "string",
+          "description": "Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result."
         },
         "expirationSeconds": {
           "type": "string",
