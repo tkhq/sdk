@@ -736,34 +736,39 @@ export const ClientProvider: React.FC<ClientProviderProps> = ({
     clientParams?: ProxyTGetWalletKitClientParamsResponse | undefined,
   ) => {
     // Juggle the local overrides with the values set in the dashboard (proxyAuthConfig).
+    // The auth proxy omits `enabledProviders` from its JSON response when the list is
+    // empty (e.g. only a custom OIDC provider is used), so treat a missing list as empty.
+    const enabledProviders = proxyAuthConfig
+      ? (proxyAuthConfig.enabledProviders ?? [])
+      : undefined;
     const resolvedMethods = {
       emailOtpAuthEnabled:
         config.ui?.authModal?.methods?.emailOtpAuthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("email"),
+        enabledProviders?.includes("email"),
       smsOtpAuthEnabled:
         config.ui?.authModal?.methods?.smsOtpAuthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("sms"),
+        enabledProviders?.includes("sms"),
       passkeyAuthEnabled:
         config.ui?.authModal?.methods?.passkeyAuthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("passkey"),
+        enabledProviders?.includes("passkey"),
       walletAuthEnabled:
         config.ui?.authModal?.methods?.walletAuthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("wallet"),
+        enabledProviders?.includes("wallet"),
       googleOauthEnabled:
         config.ui?.authModal?.methods?.googleOauthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("google"),
+        enabledProviders?.includes("google"),
       xOauthEnabled:
         config.ui?.authModal?.methods?.xOauthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("x"),
+        enabledProviders?.includes("x"),
       discordOauthEnabled:
         config.ui?.authModal?.methods?.discordOauthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("discord"),
+        enabledProviders?.includes("discord"),
       appleOauthEnabled:
         config.ui?.authModal?.methods?.appleOauthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("apple"),
+        enabledProviders?.includes("apple"),
       facebookOauthEnabled:
         config.ui?.authModal?.methods?.facebookOauthEnabled ??
-        proxyAuthConfig?.enabledProviders.includes("facebook"),
+        enabledProviders?.includes("facebook"),
     };
 
     const resolvedOauthProviders = {
