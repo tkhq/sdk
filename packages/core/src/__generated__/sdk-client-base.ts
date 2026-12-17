@@ -5336,7 +5336,7 @@ export class TurnkeySDKClientBase {
         generateAppProofs: generateAppProofs ?? false,
         type: "ACTIVITY_TYPE_CREATE_SUB_ORGANIZATION_V8",
       },
-      "createSubOrganizationResultV9",
+      "createSubOrganizationResultV8",
       stampWith,
     );
   };

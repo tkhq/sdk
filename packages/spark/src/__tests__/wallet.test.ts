@@ -67,6 +67,26 @@ describeMaybe("TurnkeySparkWallet", () => {
   let senderWallet: TurnkeySparkWalletTest;
   let receiverWallet: TurnkeySparkWalletTest;
 
+  const assertSenderBalance = async () => {
+    const transferAddress = await senderWallet.getSparkAddress();
+    const { satsBalance } = await senderWallet.getBalance();
+
+    if (satsBalance.available < SATS_REQUIRED_FOR_TESTS) {
+      const message = createWalletDepletedMessage(transferAddress, satsBalance);
+
+      // We'll create a github actions error if the sender wallet is depleted and doesn't have enough balance for the tests
+      await warn(message);
+
+      // And stop the tests
+      throw new Error(message);
+    } else if (satsBalance.available < SATS_CLOSE_TO_DEPLETED) {
+      // We'll create a github actions warning if the sender wallet is close to being depleted
+      await warn(
+        createWalletAlmostDepletedMessage(transferAddress, satsBalance),
+      );
+    }
+  };
+
   beforeAll(async () => {
     bitcoin.initEccLib(ecc);
 
@@ -141,24 +161,6 @@ describeMaybe("TurnkeySparkWallet", () => {
     if (pendingTransfers.length > 0) {
       await senderWallet.__claimTransferBatch__(pendingTransfers);
     }
-
-    // Now that we claimed any pending transfers, we check that we got enough balance to run the tests
-    const { satsBalance } = await senderWallet.getBalance();
-
-    if (satsBalance.available < SATS_REQUIRED_FOR_TESTS) {
-      const message = createWalletDepletedMessage(transferAddress, satsBalance);
-
-      // We'll create a github actions error if the sender wallet is depleted and doesn't have enough balance for the tests
-      await warn(message);
-
-      // And stop the tests
-      throw new Error(message);
-    } else if (satsBalance.available < SATS_CLOSE_TO_DEPLETED) {
-      // We'll create a github actions warning if the sender wallet is close to being depleted
-      await warn(
-        createWalletAlmostDepletedMessage(transferAddress, satsBalance),
-      );
-    }
   }, TEST_TIMEOUT);
 
   afterAll(async () => {
@@ -179,6 +181,9 @@ describeMaybe("TurnkeySparkWallet", () => {
   it(
     "should be able to transfer",
     async () => {
+      // This test will require funds in the sender wallet
+      await assertSenderBalance();
+
       let transfer: WalletTransfer | undefined = undefined;
       const receiverSparkAddress = await receiverWallet.getSparkAddress();
 
@@ -207,6 +212,9 @@ describeMaybe("TurnkeySparkWallet", () => {
   it(
     "should be able to withdraw a specific amount",
     async () => {
+      // This test will require funds in the sender wallet
+      await assertSenderBalance();
+
       const amountSats = 1000;
       const withdrawalAddress = receiverAccounts.btcAccount.address;
 
@@ -243,6 +251,9 @@ At the moment, withdrawal requests are leaking test funds into the BTC wallet ${
   it(
     "should be able to claim a deposit from bitcoin regtest",
     async () => {
+      // This test will require funds in the sender wallet
+      await assertSenderBalance();
+
       const amount = 1000;
       const network = bitcoin.networks.regtest;
       const senderAddress = senderAccounts.btcAccount.address;
@@ -394,6 +405,9 @@ At the moment, withdrawal requests are leaking test funds into the BTC wallet ${
   it(
     "should be able to create and pay a lightning invoice using spark",
     async () => {
+      // This test will require funds in the sender wallet
+      await assertSenderBalance();
+
       // We create a lightning invoice with the wallet and include a Spark invoice
       const invoice = await receiverWallet.createLightningInvoice({
         amountSats: 100,
@@ -430,6 +444,9 @@ At the moment, withdrawal requests are leaking test funds into the BTC wallet ${
   it(
     "should be able to create and pay a lightning invoice not using spark",
     async () => {
+      // This test will require funds in the sender wallet
+      await assertSenderBalance();
+
       // We create a lightning invoice with the wallet
       const invoice = await receiverWallet.createLightningInvoice({
         amountSats: 100,
@@ -468,6 +485,36 @@ At the moment, withdrawal requests are leaking test funds into the BTC wallet ${
     },
     TEST_TIMEOUT,
   );
+});
+
+describe("TurnkeySparkWallet", () => {
+  it("should throw an error when calling refundStaticDeposit", async () => {
+    const signer = { isTurnkeySparkSigner: () => true } as TurnkeySparkSigner;
+    const wallet = new TurnkeySparkWalletTest(undefined, signer);
+
+    await expect(
+      wallet.refundStaticDeposit({
+        depositTransactionId: "dummy",
+        destinationAddress: "dummy",
+      }),
+    ).rejects.toThrow(
+      "refundStaticDeposit is not supported by TurnkeySparkWallet",
+    );
+  });
+
+  it("should throw an error when calling refundAndBroadcastStaticDeposit", async () => {
+    const signer = { isTurnkeySparkSigner: () => true } as TurnkeySparkSigner;
+    const wallet = new TurnkeySparkWalletTest(undefined, signer);
+
+    await expect(
+      wallet.refundAndBroadcastStaticDeposit({
+        depositTransactionId: "dummy",
+        destinationAddress: "dummy",
+      }),
+    ).rejects.toThrow(
+      "refundAndBroadcastStaticDeposit is not supported by TurnkeySparkWallet",
+    );
+  });
 });
 
 describe("TurnkeySparkWallet constructor", () => {
