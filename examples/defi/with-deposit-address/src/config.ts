@@ -59,8 +59,10 @@ export const SETTLEMENT_ASSET = {
 // trigger sponsored swaps and sweeps that cost more than they move.
 export const MIN_SWEEP_USD = 1;
 
-// Watcher and swap tuning.
-export const POLL_SECONDS = 20;
+// Watcher and swap tuning. Every request counts toward your plan's rate
+// limits; raise the two intervals (or trim CHAINS) to stay within them.
+export const POLL_SECONDS = 20; // between watcher passes (one balance read per chain)
+export const STATUS_POLL_SECONDS = 2; // between status checks while a swap or send settles
 export const SLIPPAGE_BPS = "50"; // requested on each quote
 export const MAX_SLIPPAGE_BPS = 100; // policy cap; must be >= SLIPPAGE_BPS
 export const SWAP_WAIT_MINUTES = 10; // cross-chain swaps can take minutes to settle

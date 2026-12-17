@@ -18,6 +18,7 @@ import {
   INPUT_CHAINS,
   MAX_SLIPPAGE_BPS,
   SETTLEMENT_ASSET,
+  STATUS_POLL_SECONDS,
   SWAP_WAIT_MINUTES,
   type Caip2,
 } from "./config";
@@ -434,6 +435,7 @@ export async function sendEvm(
   const status = await client.pollTransactionStatus({
     organizationId,
     sendTransactionStatusId,
+    pollingIntervalMs: STATUS_POLL_SECONDS * 1_000,
     timeoutMs: 180_000,
   });
   return status.eth?.txHash;
@@ -534,6 +536,7 @@ export async function sendSolana(
   const status = await client.pollTransactionStatus({
     organizationId,
     sendTransactionStatusId,
+    pollingIntervalMs: STATUS_POLL_SECONDS * 1_000,
     timeoutMs: 180_000,
   });
   return (status as { solana?: { signature?: string } }).solana?.signature;
@@ -571,7 +574,7 @@ async function pollSwapStatus(
     if (status.status === "COMPLETED" || status.status === "FAILED") {
       return status;
     }
-    await sleep(3_000);
+    await sleep(STATUS_POLL_SECONDS * 1_000);
   }
   return "TIMEOUT";
 }

@@ -78,8 +78,8 @@ run time and printed by `onboard-customer` and `watch`: every asset
 Everything you might tune is in [`src/config.ts`](src/config.ts): the chains, the
 exclusions (non-dollar stablecoins such as EURC, and Ethereum mainnet for gas
 cost), the settlement asset, the minimum balance worth sweeping, slippage, the
-polling interval, how long to wait for a cross-chain swap, and the swap features
-below.
+polling intervals, how long to wait for a cross-chain swap, and the swap
+features below.
 
 The policies are a snapshot of the list. After you change the config, re-run
 `pnpm onboard-customer` to update them, then restart the watcher.
@@ -196,6 +196,11 @@ Notes:
   from the settlement wallet. Without `to` it sends to the deposit wallet, a
   quick way to show a deposit arriving if the settlement wallet is already
   funded. With `to`, it's how the customer pays out.
+- Every request counts toward your plan's
+  [rate limits](https://docs.turnkey.com/reference/rate-limits). Tune
+  `POLL_SECONDS` (between watcher passes, one balance read per chain),
+  `STATUS_POLL_SECONDS` (between status checks while a swap or sweep settles)
+  and `CHAINS` in `config.ts` to stay within them.
 
 ## What this does and doesn't guarantee
 
@@ -236,13 +241,9 @@ user in the dashboard.
 
 ## Production notes
 
-- **Trigger from webhooks, not polling.** Each watcher pass reads one balance
-  per chain: with the default 10 chains every `POLL_SECONDS` (20), that's about
-  0.5 requests per second for one customer, plus a few more while a swap
-  settles. That fits every plan for a demo, but
-  [rate limits](https://docs.turnkey.com/reference/rate-limits) are shared by
-  the parent org and all its sub-orgs, reads included, so polling every
-  customer doesn't scale. A real platform would use Turnkey's balance webhooks
+- **Trigger from webhooks, not polling.** Rate limits are shared by the parent
+  org and all its sub-orgs, so polling every customer's addresses doesn't
+  scale. A real platform would use Turnkey's balance webhooks
   (`BALANCE_CONFIRMED_UPDATES`), registered once on the parent org, to react to
   deposits across every customer sub-org.
 - **Settle somewhere else.** The sweep recipient is a policy value. To settle to
