@@ -118,7 +118,8 @@ are the same either way.
    ```
 
 2. Copy `.env.local.example` to `.env.local` and fill in the parent org's API key
-   and organization ID.
+   and organization ID. The key doesn't need to be root; see
+   [The parent org key](#the-parent-org-key).
 3. Generate the mock customer's key pair:
 
    ```bash
@@ -144,6 +145,32 @@ which saves them to local files without registering them anywhere;
 `--organization` is required but only stored as a label. Its private key file
 holds the key followed by a curve suffix (`<hex>:p256`); only the hex part goes
 in `.env.local`.
+
+### The parent org key
+
+The parent org's key does two things: it creates the customer's sub-org (in
+`onboard-customer`), and every script uses it to look up the sub-org ID with
+`getSubOrgIds`. Once the sub-org exists, the parent can read it but can't write
+in it. Everything inside is signed by the customer's root key or the delegated
+key.
+
+So the parent key doesn't need to be root. A non-root user in the parent org
+with only this policy can run every script here:
+
+```json
+{
+  "policyName": "Allow the provisioning key to create sub-orgs",
+  "effect": "EFFECT_ALLOW",
+  "consensus": "approvers.any(user, user.id == '<PROVISIONER_USER_ID>')",
+  "condition": "activity.resource == 'ORGANIZATION' && activity.action == 'CREATE'"
+}
+```
+
+Reads such as `getSubOrgIds` need no policy. The user can't do anything else in
+the parent org, and you can revoke it by deleting the user or its API key. A
+root user creates this user and policy once, in the dashboard or through the
+API. See
+[access control policy examples](https://docs.turnkey.com/features/policies/examples/access-control).
 
 ## Run
 
@@ -209,9 +236,15 @@ user in the dashboard.
 
 ## Production notes
 
-- **Trigger from webhooks, not polling.** A real platform would use Turnkey's
-  balance webhooks (`BALANCE_CONFIRMED_UPDATES`), registered once on the parent
-  org, to react to deposits across every customer sub-org.
+- **Trigger from webhooks, not polling.** Each watcher pass reads one balance
+  per chain: with the default 10 chains every `POLL_SECONDS` (20), that's about
+  0.5 requests per second for one customer, plus a few more while a swap
+  settles. That fits every plan for a demo, but
+  [rate limits](https://docs.turnkey.com/reference/rate-limits) are shared by
+  the parent org and all its sub-orgs, reads included, so polling every
+  customer doesn't scale. A real platform would use Turnkey's balance webhooks
+  (`BALANCE_CONFIRMED_UPDATES`), registered once on the parent org, to react to
+  deposits across every customer sub-org.
 - **Settle somewhere else.** The sweep recipient is a policy value. To settle to
   the customer's exchange account or a bank off-ramp address instead of a
   wallet in the sub-org, have the customer approve that address in the sweep
