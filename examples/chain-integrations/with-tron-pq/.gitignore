@@ -1,0 +1,5 @@
+.env.local
+.pq-key.json
+.cache/
+dist/
+node_modules/
