@@ -18,6 +18,8 @@ import type { LightningReceiveRequest } from "@buildonspark/spark-sdk/dist/types
 
 export class TurnkeySparkWallet extends SparkWallet {
   constructor(options?: ConfigOptions, signerArg?: SparkSigner) {
+    assertTurnkeySigner(signerArg);
+
     super(options, signerArg);
 
     this.transferService = new TurnkeyTransferService(
@@ -64,6 +66,22 @@ export class TurnkeySparkWallet extends SparkWallet {
       },
       undefined,
       this.__getLogging__(),
+    );
+  }
+
+  override async refundStaticDeposit(
+    ..._: Parameters<SparkWallet["refundStaticDeposit"]>
+  ): Promise<string> {
+    throw new Error(
+      "refundStaticDeposit is not supported by TurnkeySparkWallet",
+    );
+  }
+
+  override async refundAndBroadcastStaticDeposit(
+    ..._: Parameters<SparkWallet["refundAndBroadcastStaticDeposit"]>
+  ): Promise<string> {
+    throw new Error(
+      "refundAndBroadcastStaticDeposit is not supported by TurnkeySparkWallet",
     );
   }
 
@@ -127,3 +145,9 @@ export class TurnkeySparkWallet extends SparkWallet {
     return (this as any).logging as LoggingService | undefined;
   }
 }
+
+const assertTurnkeySigner = (signer: SparkSigner | undefined) => {
+  if (!(signer as TurnkeySparkSigner)?.isTurnkeySparkSigner?.()) {
+    throw new Error("The provided signer is not a TurnkeySparkSigner.");
+  }
+};

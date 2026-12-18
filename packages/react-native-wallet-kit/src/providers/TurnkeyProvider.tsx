@@ -251,15 +251,17 @@ export const TurnkeyProvider: React.FC<TurnkeyProviderProps> = ({
       config.authProxyUrl && config.authProxyUrl.trim()
         ? config.authProxyUrl
         : undefined;
+    // The auth proxy omits `enabledProviders` from its JSON response when the list is
+    // empty (e.g. only a custom OIDC provider is used), so treat a missing list as empty.
+    const enabledProviders = proxyAuthConfig
+      ? (proxyAuthConfig.enabledProviders ?? [])
+      : undefined;
+
     // Resolve OTP enablement
     const emailOtpEnabled =
-      config.auth?.otp?.email ??
-      proxyAuthConfig?.enabledProviders.includes("email") ??
-      false;
+      config.auth?.otp?.email ?? enabledProviders?.includes("email") ?? false;
     const smsOtpEnabled =
-      config.auth?.otp?.sms ??
-      proxyAuthConfig?.enabledProviders.includes("sms") ??
-      false;
+      config.auth?.otp?.sms ?? enabledProviders?.includes("sms") ?? false;
 
     // Resolve shared redirect; do NOT attach scheme here. We'll attach in handler on demand.
     const appScheme = config.auth?.oauth?.appScheme ?? undefined;

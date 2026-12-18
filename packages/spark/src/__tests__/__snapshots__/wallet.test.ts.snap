@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`TurnkeySparkWallet constructor should throw if the signer is not a TurnkeySparkSigner 1`] = `"The provided signer is not a TurnkeySparkSigner [clientEnv: js-spark-sdk/0.8.8 node/v24.11.0]"`;
