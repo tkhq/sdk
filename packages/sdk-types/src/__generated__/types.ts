@@ -58,7 +58,8 @@ export type v1AddressFormat =
 export type v1ApiKeyCurve =
   | "API_KEY_CURVE_P256"
   | "API_KEY_CURVE_SECP256K1"
-  | "API_KEY_CURVE_ED25519";
+  | "API_KEY_CURVE_ED25519"
+  | "API_KEY_CURVE_ML_DSA_44";
 
 export type v1ApiKeyParamsV2 = {
   /** Human-readable name for an API Key. */
@@ -126,7 +127,7 @@ export type v1ClientSignatureScheme = "CLIENT_SIGNATURE_SCHEME_API_P256";
 export type v1Curve = "CURVE_SECP256K1" | "CURVE_ED25519" | "CURVE_P256";
 
 export type v1GetAccountRequest = {
-  /** Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'NAME', 'USERNAME', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN' */
+  /** Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN' */
   filterType: string;
   /** The value of the filter to apply for the specified type. For example, a specific email or name string. */
   filterValue: string;
@@ -449,6 +450,18 @@ export type v1VerifyOtpV2Response = {
   verificationToken: string;
 };
 
+export type v1VerifyOtpV3Request = {
+  /** ID representing the result of an init OTP activity. */
+  otpId: string;
+  /** Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result. */
+  encryptedOtpBundle: string;
+};
+
+export type v1VerifyOtpV3Response = {
+  /** Enclave-signed verification token for the verified email or phone number. */
+  verificationToken: string;
+};
+
 export type v1VerifyWalletAuthenticatorRequest = {
   type: "ACTIVITY_TYPE_VERIFY_WALLET_AUTHENTICATOR";
   /** Timestamp (in milliseconds) of the request, used to verify liveness of user requests. */
@@ -657,6 +670,19 @@ export type immutablecommonv1PolicyEvaluation = {
   policyId?: string;
   outcome?: v1Outcome;
 };
+
+export type immutablemodelsv1SignatureScheme =
+  | "SIGNATURE_SCHEME_TK_API_P256"
+  | "SIGNATURE_SCHEME_TK_WEBAUTHN"
+  | "SIGNATURE_SCHEME_TK_QUORUM_P256"
+  | "SIGNATURE_SCHEME_TK_API_SECP256K1"
+  | "SIGNATURE_SCHEME_TK_API_ED25519"
+  | "SIGNATURE_SCHEME_TK_API_SECP256K1_EIP191"
+  | "SIGNATURE_SCHEME_TK_ATTESTED_P256"
+  | "SIGNATURE_SCHEME_TK_QUORUM_P256_SIGNING_KEY"
+  | "SIGNATURE_SCHEME_TK_SIGNED_BLOB_P256"
+  | "SIGNATURE_SCHEME_TK_API_ML_DSA_44"
+  | "SIGNATURE_SCHEME_EXTERNAL_SIGNER_P256";
 
 export type v1AcceptInvitationIntent = {
   /** Unique identifier for a given Invitation object. */
@@ -932,7 +958,13 @@ export type v1ActivityType =
   | "ACTIVITY_TYPE_ADD_NOTIFICATION_DOMAINS"
   | "ACTIVITY_TYPE_DELETE_NOTIFICATION_DOMAINS"
   | "ACTIVITY_TYPE_INIT_OAUTH2_AUTHENTICATE"
-  | "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2";
+  | "ACTIVITY_TYPE_OAUTH2_AUTHENTICATE_V2"
+  | "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS"
+  | "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES"
+  | "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT"
+  | "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS"
+  | "ACTIVITY_TYPE_VERIFY_OTP_V3"
+  | "ACTIVITY_TYPE_TRON_SEND_TRANSACTION";
 
 export type v1AddNotificationDomainsIntent = {
   /** Bare domains to allow in notification links, such as example.com. Between 1 and 50. */
@@ -1050,7 +1082,8 @@ export type v1AuthenticationType =
   | "AUTHENTICATION_TYPE_API_KEY"
   | "AUTHENTICATION_TYPE_OAUTH"
   | "AUTHENTICATION_TYPE_SESSION"
-  | "AUTHENTICATION_TYPE_WALLET";
+  | "AUTHENTICATION_TYPE_WALLET"
+  | "AUTHENTICATION_TYPE_EXTERNAL_SIGNER";
 
 export type v1Authenticator = {
   /** Types of transports that may be used by an Authenticator (e.g., USB, NFC, BLE). */
@@ -1154,6 +1187,11 @@ export type v1ClaimSwapFeesResult = {
 export type v1Config = {
   features?: v1Feature[];
   quorum?: externaldatav1Quorum;
+};
+
+export type v1Confirmation = {
+  /** Ephemeral P-256 public key. */
+  jwk: v1JsonWebKey;
 };
 
 export type v1CreateApiKeysIntent = {
@@ -1369,6 +1407,26 @@ export type v1CreateInvitationsRequest = {
 export type v1CreateInvitationsResult = {
   /** A list of Invitation IDs */
   invitationIds: string[];
+};
+
+export type v1CreateIpAllowlistsIntent = {
+  /** Policies to create. */
+  allowlists: v1IpAllowlistParams[];
+};
+
+export type v1CreateIpAllowlistsRequest = {
+  type: "ACTIVITY_TYPE_CREATE_IP_ALLOWLISTS";
+  /** Timestamp (in milliseconds) of the request, used to verify liveness of user requests. */
+  timestampMs: string;
+  /** Unique identifier for a given Organization. */
+  organizationId: string;
+  parameters: v1CreateIpAllowlistsIntent;
+  generateAppProofs?: boolean;
+};
+
+export type v1CreateIpAllowlistsResult = {
+  /** Identifiers of the created policies. */
+  allowlistIds: string[];
 };
 
 export type v1CreateMfaPolicyIntent = {
@@ -1611,6 +1669,8 @@ export type v1CreatePrivateKeysResult = {
 export type v1CreatePrivateKeysResultV2 = {
   /** A list of Private Key IDs and addresses. */
   privateKeys: v1PrivateKeyResult[];
+  /** For keys created by an external signer, the encrypted private keys the signer returned, in the same order as private_keys, so the signer's operator can back them up. Empty for keys Turnkey creates. */
+  externalSignerEncryptedPrivateKeys?: v1ExternalSignerEncryptedPrivateKey[];
 };
 
 export type v1CreateReadOnlySessionIntent = {};
@@ -1999,6 +2059,8 @@ export type v1CreateSwapQuoteIntentV3 = {
   feeSponsorship?: boolean;
   /** When true, requests a 1:1 conversion before fees between supported stablecoins. Requires the FEATURE_NAME_SWAP_FIXED_RATE organization feature. Defaults to false. */
   fixedRate?: boolean;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code), exactly one schema 0 suffix with a 0x prefix. Turnkey quotes the swap through the Relay Depository, which adds a solver execution fee, and places the suffix at the end of the deposit transaction input. If the route swaps your input token before the deposit and the fill fails, you may receive a refund in the deposited token, less gas costs. Valid only for swaps whose input asset is on an EVM chain. */
+  evmDataSuffix?: string;
 };
 
 export type v1CreateSwapQuoteRequest = {
@@ -2209,6 +2271,8 @@ export type v1CreateUsageControlIntent = {
   budget: v1UsageControlBudget;
   /** Identifier for the Usage Control. Policies reference it as `controls.<identifier>`. It must be unique within the Organization. */
   identifier: string;
+  /** Scope of the Usage Control. Defines the boundaries within which the Usage Control operates. */
+  appliesTo?: v1UsageControlScope;
 };
 
 export type v1CreateUsageControlResult = {
@@ -2386,7 +2450,8 @@ export type v1CredentialType =
   | "CREDENTIAL_TYPE_OTP_AUTH_KEY_P256"
   | "CREDENTIAL_TYPE_READ_WRITE_SESSION_KEY_P256"
   | "CREDENTIAL_TYPE_OAUTH_KEY_P256"
-  | "CREDENTIAL_TYPE_LOGIN";
+  | "CREDENTIAL_TYPE_LOGIN"
+  | "CREDENTIAL_TYPE_API_KEY_ML_DSA_44";
 
 export type v1CustomRevertError = {
   /** The name of the custom error. */
@@ -2500,6 +2565,22 @@ export type v1DeleteInvitationResult = {
   invitationId: string;
 };
 
+export type v1DeleteIpAllowlistsIntent = {
+  /** Policies to delete, with their CIDRs. */
+  allowlistIds: string[];
+};
+
+export type v1DeleteIpAllowlistsRequest = {
+  type: "ACTIVITY_TYPE_DELETE_IP_ALLOWLISTS";
+  /** Timestamp (in milliseconds) of the request, used to verify liveness of user requests. */
+  timestampMs: string;
+  /** Unique identifier for a given Organization. */
+  organizationId: string;
+  parameters: v1DeleteIpAllowlistsIntent;
+  generateAppProofs?: boolean;
+};
+
+export type v1DeleteIpAllowlistsResult = {};
 export type v1DeleteMfaPolicyIntent = {
   /** The ID of the User to delete the MFA Policy from. */
   userId: string;
@@ -2938,6 +3019,8 @@ export type v1EarnClaimRewardsIntent = {
   caip2: string;
   /** Whether to sponsor this transaction via Gas Station. */
   sponsor?: boolean;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only. */
+  evmDataSuffix?: string;
 };
 
 export type v1EarnClaimRewardsRequest = {
@@ -3016,6 +3099,8 @@ export type v1EarnDepositIntent = {
     | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
   /** Whether to sponsor this transaction via Gas Station. */
   sponsor?: boolean;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only. */
+  evmDataSuffix?: string;
 };
 
 export type v1EarnDepositRequest = {
@@ -3259,6 +3344,8 @@ export type v1EarnWithdrawIntent = {
   sponsor?: boolean;
   /** The amount of the underlying asset to withdraw, in raw on-chain units. Pass 'MAX' to withdraw the entire position. */
   amountValue: string;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only. */
+  evmDataSuffix?: string;
 };
 
 export type v1EarnWithdrawRequest = {
@@ -3802,6 +3889,8 @@ export type v1ExecuteSwapMarketTerms = {
   feeSponsorship?: boolean;
   /** When true, requests a 1:1 conversion before fees between supported stablecoins. Requires the FEATURE_NAME_SWAP_FIXED_RATE organization feature. Defaults to false. */
   fixedRate?: boolean;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code), exactly one schema 0 suffix with a 0x prefix. Turnkey quotes the swap through the Relay Depository, which adds a solver execution fee, and places the suffix at the end of the deposit transaction input. If the route swaps your input token before the deposit and the fill fails, you may receive a refund in the deposited token, less gas costs. Valid only for swaps whose input asset is on an EVM chain. */
+  evmDataSuffix?: string;
 };
 
 export type v1ExecuteSwapRequest = {
@@ -3935,6 +4024,17 @@ export type v1ExportWalletResult = {
   walletId: string;
   /** Export bundle containing a wallet mnemonic + optional newline passphrase encrypted by the client's target public key. */
   exportBundle: string;
+};
+
+export type v1ExternalSignerEncryptedPrivateKey = {
+  /** Unique identifier for the Private Key. */
+  privateKeyId: string;
+  /** Identifier of the external signer's key that wraps the private key. */
+  wrappingKeyId: string;
+  /** The private key, encrypted under the wrapping key, as the external signer encoded it. */
+  wrappedPrivateKey: string;
+  /** The key record signed by the external signer, which holds the wrapping key ID and the wrapped private key. Verify it with the signer's public key before trusting the plain fields. */
+  signedKeyRecord: v1Signature;
 };
 
 export type v1Feature = {
@@ -4491,7 +4591,9 @@ export type v1GetIndicativeSwapQuoteResponse = {
 export type v1GetIpAllowlistRequest = {
   /** Unique identifier for a given Organization. */
   organizationId: string;
-  /** If provided, return only the allowlist for this specific API key. */
+  /** An organization policy applies to that organization only. An API key policy applies to the organization family. */
+  allowlistType: v1IpAllowlistType;
+  /** Required for an API key policy. Absent for an organization policy. */
   publicKey?: string;
 };
 
@@ -5764,6 +5866,12 @@ export type v1Intent = {
   deleteNotificationDomainsIntent?: v1DeleteNotificationDomainsIntent;
   initOauth2AuthenticateIntent?: v1InitOauth2AuthenticateIntent;
   oauth2AuthenticateIntentV2?: v1Oauth2AuthenticateIntentV2;
+  createIpAllowlistsIntent?: v1CreateIpAllowlistsIntent;
+  updateIpAllowlistRulesIntent?: v1UpdateIpAllowlistRulesIntent;
+  setIpAllowlistEnforcementIntent?: v1SetIpAllowlistEnforcementIntent;
+  deleteIpAllowlistsIntent?: v1DeleteIpAllowlistsIntent;
+  verifyOtpIntentV3?: v1VerifyOtpIntentV3;
+  tronSendTransactionIntent?: v1TronSendTransactionIntent;
 };
 
 export type v1InvitationParams = {
@@ -5780,16 +5888,22 @@ export type v1InvitationParams = {
 };
 
 export type v1IpAllowlist = {
-  /** Unique identifier for the organization this allowlist belongs to. */
+  /** Policy identifier. */
+  id: string;
+  /** Unique identifier for a given Organization. */
   organizationId: string;
-  /** List of IP allowlist rules with their metadata. */
-  rules: v1IpAllowlistRule[];
-  /** Public key of the API key this allowlist applies to. Null means the allowlist applies to the entire organization. */
+  /** An organization policy applies to that organization only. An API key policy applies to the organization family. */
+  allowlistType: v1IpAllowlistType;
+  /** Set for an API key policy. Absent for an organization policy. */
   publicKey?: string;
-  /** Whether the IP allowlist is enabled. Only present for organization-level allowlists. Null for API key-level allowlists (presence of the allowlist implies enablement). */
-  enabled?: boolean;
-  /** Behavior when an error occurs during IP allowlist evaluation. Valid values: ALLOW, DENY. Defaults to DENY. */
-  onEvaluationError?: string;
+  /** Whether the policy is enforced. */
+  enforced: boolean;
+  /** CIDRs for this policy. */
+  rules: v1IpAllowlistRule[];
+  /** Creation timestamp as a millisecond epoch string. */
+  createdAt: string;
+  /** Update timestamp as a millisecond epoch string. */
+  updatedAt: string;
 };
 
 export type v1IpAllowlistIntentRule = {
@@ -5799,13 +5913,39 @@ export type v1IpAllowlistIntentRule = {
   label?: string;
 };
 
+export type v1IpAllowlistParams = {
+  /** An organization policy applies to that organization only. An API key policy applies to the organization family. */
+  allowlistType: string;
+  /** Set for an API key policy. Absent for an organization policy. */
+  publicKey?: string;
+  /** Whether the policy is enforced. */
+  enforced: boolean;
+  /** CIDRs for this policy. */
+  rules: v1IpAllowlistIntentRule[];
+};
+
 export type v1IpAllowlistRule = {
-  /** CIDR block (e.g., '192.168.1.0/24'). */
+  /** CIDR block. */
   cidr: string;
-  /** Optional human-readable label for this rule. */
-  label?: string;
-  /** Creation timestamp as millisecond epoch string. */
-  createdAt?: string;
+  /** Human-readable label for this CIDR. */
+  label: string;
+  /** Creation timestamp as a millisecond epoch string. */
+  createdAt: string;
+};
+
+export type v1IpAllowlistType =
+  | "IP_ALLOWLIST_TYPE_ORGANIZATION"
+  | "IP_ALLOWLIST_TYPE_API_KEY";
+
+export type v1JsonWebKey = {
+  /** Key type. EC. */
+  kty: string;
+  /** Curve. P-256. */
+  crv: string;
+  /** Base64url-encoded X coordinate. */
+  x: string;
+  /** Base64url-encoded Y coordinate. */
+  y: string;
 };
 
 export type v1JwtProfile = "JWT_PROFILE_HTTP_AUTHZ_V1";
@@ -5931,6 +6071,17 @@ export type v1ListFiatOnRampCredentialsRequest = {
 
 export type v1ListFiatOnRampCredentialsResponse = {
   fiatOnRampCredentials: v1FiatOnRampCredential[];
+};
+
+export type v1ListIpAllowlistsRequest = {
+  /** Unique identifier for a given Organization. */
+  organizationId: string;
+  /** Omitted, the list returns both. */
+  allowlistType?: v1IpAllowlistType;
+};
+
+export type v1ListIpAllowlistsResponse = {
+  allowlists: v1IpAllowlist[];
 };
 
 export type v1ListOauth2CredentialsRequest = {
@@ -6119,6 +6270,7 @@ export type v1MnemonicLanguage =
 export type v1NOOPCodegenAnchorResponse = {
   stamp: v1WebAuthnStamp;
   tokenUsage?: v1TokenUsage;
+  verificationClaims?: v1VerificationClaims;
 };
 
 export type v1NativeRevertError = {
@@ -6772,6 +6924,11 @@ export type v1Result = {
   addNotificationDomainsResult?: v1AddNotificationDomainsResult;
   deleteNotificationDomainsResult?: v1DeleteNotificationDomainsResult;
   initOauth2AuthenticateResult?: v1InitOauth2AuthenticateResult;
+  createIpAllowlistsResult?: v1CreateIpAllowlistsResult;
+  updateIpAllowlistRulesResult?: v1UpdateIpAllowlistRulesResult;
+  setIpAllowlistEnforcementResult?: v1SetIpAllowlistEnforcementResult;
+  deleteIpAllowlistsResult?: v1DeleteIpAllowlistsResult;
+  tronSendTransactionResult?: v1TronSendTransactionResult;
 };
 
 export type v1RevertChainEntry = {
@@ -6911,6 +7068,24 @@ export type v1SessionProfile = {
   updatedAt: externaldatav1Timestamp;
 };
 
+export type v1SetIpAllowlistEnforcementIntent = {
+  /** Policy to update. */
+  allowlistId: string;
+  /** Whether the policy is enforced. */
+  enforced: boolean;
+};
+
+export type v1SetIpAllowlistEnforcementRequest = {
+  type: "ACTIVITY_TYPE_SET_IP_ALLOWLIST_ENFORCEMENT";
+  /** Timestamp (in milliseconds) of the request, used to verify liveness of user requests. */
+  timestampMs: string;
+  /** Unique identifier for a given Organization. */
+  organizationId: string;
+  parameters: v1SetIpAllowlistEnforcementIntent;
+  generateAppProofs?: boolean;
+};
+
+export type v1SetIpAllowlistEnforcementResult = {};
 export type v1SetIpAllowlistIntent = {
   /** The public component of an API key. If null, the IP allowlist applies at the organization level. If set, it applies only to this specific API key. */
   publicKey?: string;
@@ -7055,6 +7230,13 @@ export type v1SignTransactionRequest = {
 
 export type v1SignTransactionResult = {
   signedTransaction: string;
+};
+
+export type v1Signature = {
+  scheme?: immutablemodelsv1SignatureScheme;
+  publicKey?: string;
+  message?: string;
+  signature?: string;
 };
 
 export type v1SignupUsage = {
@@ -7482,6 +7664,22 @@ export type v1StampLoginResult = {
   session: string;
 };
 
+export type v1SubjectIdentifier = {
+  /** Subject shape. */
+  format: string;
+  email?: string;
+  phone_number?: string;
+  credential_id?: string;
+  rp_id?: string;
+  jwk?: v1JsonWebKey;
+  iss?: string;
+  sub?: string;
+  aud?: string;
+  type?: string;
+  address?: string;
+  domain?: string;
+};
+
 export type v1SwapCharges = {
   /** Swap Execution: the provider's execution costs Turnkey pays, including DEX fees and price impact, the provider's fixed cost, destination gas, and provider fees. Present when fee_sponsorship is true. */
   executionUsd?: string;
@@ -7666,6 +7864,34 @@ export type v1TransactionType =
   | "TRANSACTION_TYPE_BITCOIN"
   | "TRANSACTION_TYPE_TEMPO";
 
+export type v1TronSendTransactionIntent = {
+  /** A wallet or private key Tron address (base58, starting with T) to send from. This does not support private key IDs. */
+  from: string;
+  /** CAIP-2 chain ID (e.g., 'tron:728126428' for Tron mainnet). The reference is the decimal chain id. */
+  caip2: string;
+  /** Recipient Tron address (base58, starting with T). For a contract call, the contract address. */
+  to: string;
+  /** Amount of TRX to send, in SUN (1 TRX = 1,000,000 SUN). Required and positive for a transfer; optional call value for a contract call. */
+  value?: string;
+  /** Hex-encoded call data. When set, the transaction is a contract call to 'to'. */
+  data?: string;
+  /** Maximum TRX, in SUN, a contract call may burn to pay for Energy (Tron's equivalent of gas). A cap, not a price: only the Energy used is charged, and staked Energy is used first. A call that needs more fails with OUT_OF_ENERGY. Only valid with data. Omit to have Turnkey estimate it. */
+  feeLimit?: string;
+  /** Whether Turnkey pays this transaction's fees. Not supported yet: must be false or unset. */
+  sponsor?: boolean;
+  /** Hex ID (32 bytes) of the block the transaction references, as blockID in a node's getblock or getnowblock response. The transaction is only valid on the network that has this block, until about two days after it. Omit to have Turnkey reference the latest block when it sends. */
+  refBlockId?: string;
+  /** Milliseconds since the Unix epoch after which the transaction is invalid. Must be after timestamp; the network rejects one more than 24 hours past its latest block. Omit to have it expire 5 minutes after the newest approval, so the send must follow that approval within 5 minutes. */
+  expiration?: string;
+  /** Milliseconds since the Unix epoch recorded as the transaction's creation time. Omit to use the activity's timestamp. */
+  timestamp?: string;
+};
+
+export type v1TronSendTransactionResult = {
+  /** The send_transaction_status ID associated with the transaction submission */
+  sendTransactionStatusId: string;
+};
+
 export type v1TvcApp = {
   /** Unique Identifier for this TVC App. */
   id: string;
@@ -7693,6 +7919,8 @@ export type v1TvcApp = {
   region: string;
   /** Whether this TVC app has static egress IPs enabled. Set at app creation. */
   enableStaticEgressIps: boolean;
+  /** All possible shared static egress addresses for this TVC app's environment and region, if app has static IP enabled. */
+  staticEgressIps: string[];
 };
 
 export type v1TvcContainerSpec = {
@@ -7966,6 +8194,26 @@ export type v1UpdateFiatRampCredentialResult = {
   credentialId: string;
 };
 
+export type v1UpdateIpAllowlistRulesIntent = {
+  /** Policy to update. */
+  allowlistId: string;
+  /** CIDRs to add. May be empty. */
+  addRules: v1IpAllowlistIntentRule[];
+  /** CIDRs to remove. May be empty. */
+  removeRules: string[];
+};
+
+export type v1UpdateIpAllowlistRulesRequest = {
+  type: "ACTIVITY_TYPE_UPDATE_IP_ALLOWLIST_RULES";
+  /** Timestamp (in milliseconds) of the request, used to verify liveness of user requests. */
+  timestampMs: string;
+  /** Unique identifier for a given Organization. */
+  organizationId: string;
+  parameters: v1UpdateIpAllowlistRulesIntent;
+  generateAppProofs?: boolean;
+};
+
+export type v1UpdateIpAllowlistRulesResult = {};
 export type v1UpdateMfaPolicyIntent = {
   /** The ID of the User to update the MFA Policy for. */
   userId: string;
@@ -8482,6 +8730,47 @@ export type v1UsageControlDataSourceChainAssetTransferDefinition = {
   decimals: number;
 };
 
+export type v1UsageControlScope = {
+  /** Limits the scope of the usage control to particular Users. */
+  user?: v1UsageControlScopeUser;
+  /** Limits the scope of the usage control to particular Wallets. */
+  wallet?: v1UsageControlScopeWallet;
+  /** Limits the scope of the usage control to particular Wallet Accounts. */
+  walletAccount?: v1UsageControlScopeWalletAccount;
+  /** Limits the scope of the usage control to particular Activity Types. */
+  activity?: v1UsageControlScopeActivity;
+};
+
+export type v1UsageControlScopeActivity = {
+  /** List of Activity Types for which the control will capture the usage. If empty, the control will apply to all supported Activity Types. */
+  types: string[];
+};
+
+export type v1UsageControlScopeAggregation =
+  | "USAGE_CONTROL_SCOPE_AGGREGATION_SHARED"
+  | "USAGE_CONTROL_SCOPE_AGGREGATION_PER";
+
+export type v1UsageControlScopeUser = {
+  /** List of User IDs for which the control will capture the usage. If empty, the control will apply to all Users. */
+  ids: string[];
+  /** Defines how the usage control is aggregated for the specified Users. */
+  aggregation?: v1UsageControlScopeAggregation;
+};
+
+export type v1UsageControlScopeWallet = {
+  /** List of Wallet IDs for which the control will capture the usage. If empty, the control will apply to all Wallets. */
+  ids: string[];
+  /** Defines how the usage control is aggregated for the specified Wallets. */
+  aggregation?: v1UsageControlScopeAggregation;
+};
+
+export type v1UsageControlScopeWalletAccount = {
+  /** List of Wallet Account addresses for which the control will capture the usage. If empty, the control will apply to all Wallet Accounts. */
+  addresses: string[];
+  /** Defines how the usage control is aggregated for the specified Wallet Accounts. */
+  aggregation?: v1UsageControlScopeAggregation;
+};
+
 export type v1UsageType = "USAGE_TYPE_SIGNUP" | "USAGE_TYPE_LOGIN";
 
 export type v1User = {
@@ -8584,6 +8873,29 @@ export type v1ValidateTvcImageResponse = {
   resolvedImageDigest?: string;
 };
 
+export type v1VerificationClaims = {
+  /** Unique identifier for this verification. */
+  jti: string;
+  /** Issuer. https://id.turnkey.com. */
+  iss: string;
+  /** Audience. urn:turnkey:org:<organization id>, urn:turnkey:org:<parent organization id>:suborgs, or urn:turnkey:parent-orgs. */
+  aud: string;
+  /** Ephemeral P-256 key that signs the attested stamp. */
+  cnf: v1Confirmation;
+  /** Hex SHA-256 of the ephemeral P-256 key. */
+  nonce: string;
+  /** Authentication method that was verified. */
+  auth_method: string;
+  /** Subject of the verified authentication method. format selects which fields are set. */
+  sub_id: v1SubjectIdentifier;
+  /** session_profile:<uuid>. The nil UUID is used when no session profile is set. */
+  scope: string;
+  /** Issued-at time, in seconds since the epoch. */
+  iat: string;
+  /** Expiration time, in seconds since the epoch. */
+  exp: string;
+};
+
 export type v1VerifyOtpIntent = {
   /** ID representing the result of an init OTP activity. */
   otpId: string;
@@ -8599,6 +8911,15 @@ export type v1VerifyOtpIntentV2 = {
   /** UUID representing an OTP flow. A new UUID is created for each init OTP activity. */
   otpId: string;
   /** Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a new Verification Token. Encrypted using the target encryption key provided in the INIT_OTP activity result. */
+  encryptedOtpBundle: string;
+  /** Expiration window (in seconds) indicating how long the verification token is valid for. If not provided, a default of 1 hour will be used. Maximum value is 86400 seconds (24 hours) */
+  expirationSeconds?: string;
+};
+
+export type v1VerifyOtpIntentV3 = {
+  /** UUID representing an OTP flow. A new UUID is created for each init OTP activity. */
+  otpId: string;
+  /** Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result. */
   encryptedOtpBundle: string;
   /** Expiration window (in seconds) indicating how long the verification token is valid for. If not provided, a default of 1 hour will be used. Maximum value is 86400 seconds (24 hours) */
   expirationSeconds?: string;
@@ -9004,7 +9325,9 @@ export type TGetIpAllowlistResponse = {
 
 export type TGetIpAllowlistBody = {
   organizationId?: string;
-  /** If provided, return only the allowlist for this specific API key. */
+  /** An organization policy applies to that organization only. An API key policy applies to the organization family. */
+  allowlistType: v1IpAllowlistType;
+  /** Required for an API key policy. Absent for an organization policy. */
   publicKey?: string;
 };
 
@@ -9737,6 +10060,18 @@ export type TGetFiatOnRampQuotesBody = {
 
 export type TGetFiatOnRampQuotesInput = { body: TGetFiatOnRampQuotesBody };
 
+export type TListIpAllowlistsResponse = {
+  allowlists: v1IpAllowlist[];
+};
+
+export type TListIpAllowlistsBody = {
+  organizationId?: string;
+  /** Omitted, the list returns both. */
+  allowlistType?: v1IpAllowlistType;
+};
+
+export type TListIpAllowlistsInput = { body: TListIpAllowlistsBody };
+
 export type TListOauth2CredentialsResponse = {
   oauth2Credentials: v1Oauth2Credential[];
 };
@@ -10248,6 +10583,22 @@ export type TCreateInvitationsBody = {
 
 export type TCreateInvitationsInput = { body: TCreateInvitationsBody };
 
+export type TCreateIpAllowlistsResponse = {
+  activity: v1Activity;
+  /** Identifiers of the created policies. */
+  allowlistIds: string[];
+};
+
+export type TCreateIpAllowlistsBody = {
+  timestampMs?: string;
+  organizationId?: string;
+  /** Policies to create. */
+  allowlists: v1IpAllowlistParams[];
+  generateAppProofs?: boolean;
+};
+
+export type TCreateIpAllowlistsInput = { body: TCreateIpAllowlistsBody };
+
 export type TCreateMfaPolicyResponse = {
   activity: v1Activity;
   /** Unique identifier for a given MFA Policy. */
@@ -10379,6 +10730,8 @@ export type TCreatePrivateKeysResponse = {
   activity: v1Activity;
   /** A list of Private Key IDs and addresses. */
   privateKeys: v1PrivateKeyResult[];
+  /** For keys created by an external signer, the encrypted private keys the signer returned, in the same order as private_keys, so the signer's operator can back them up. Empty for keys Turnkey creates. */
+  externalSignerEncryptedPrivateKeys?: v1ExternalSignerEncryptedPrivateKey[];
 };
 
 export type TCreatePrivateKeysBody = {
@@ -10561,6 +10914,8 @@ export type TCreateSwapQuoteBody = {
   feeSponsorship?: boolean;
   /** When true, requests a 1:1 conversion before fees between supported stablecoins. Requires the FEATURE_NAME_SWAP_FIXED_RATE organization feature. Defaults to false. */
   fixedRate?: boolean;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code), exactly one schema 0 suffix with a 0x prefix. Turnkey quotes the swap through the Relay Depository, which adds a solver execution fee, and places the suffix at the end of the deposit transaction input. If the route swaps your input token before the deposit and the fill fails, you may receive a refund in the deposited token, less gas costs. Valid only for swaps whose input asset is on an EVM chain. */
+  evmDataSuffix?: string;
   generateAppProofs?: boolean;
 };
 
@@ -10934,6 +11289,20 @@ export type TDeleteInvitationBody = {
 
 export type TDeleteInvitationInput = { body: TDeleteInvitationBody };
 
+export type TDeleteIpAllowlistsResponse = {
+  activity: v1Activity;
+};
+
+export type TDeleteIpAllowlistsBody = {
+  timestampMs?: string;
+  organizationId?: string;
+  /** Policies to delete, with their CIDRs. */
+  allowlistIds: string[];
+  generateAppProofs?: boolean;
+};
+
+export type TDeleteIpAllowlistsInput = { body: TDeleteIpAllowlistsBody };
+
 export type TDeleteMfaPolicyResponse = {
   activity: v1Activity;
   /** Unique identifier for a given MFA Policy. */
@@ -11259,6 +11628,8 @@ export type TEarnClaimRewardsBody = {
   caip2: string;
   /** Whether to sponsor this transaction via Gas Station. */
   sponsor?: boolean;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only. */
+  evmDataSuffix?: string;
   generateAppProofs?: boolean;
 };
 
@@ -11329,6 +11700,8 @@ export type TEarnDepositBody = {
     | "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
   /** Whether to sponsor this transaction via Gas Station. */
   sponsor?: boolean;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only. */
+  evmDataSuffix?: string;
   generateAppProofs?: boolean;
 };
 
@@ -11383,6 +11756,8 @@ export type TEarnWithdrawBody = {
   sponsor?: boolean;
   /** The amount of the underlying asset to withdraw, in raw on-chain units. Pass 'MAX' to withdraw the entire position. */
   amountValue: string;
+  /** Hex-encoded ERC-8021 attribution suffix (for example a Base builder code) to place at the end of the transaction input. EVM chains only. */
+  evmDataSuffix?: string;
   generateAppProofs?: boolean;
 };
 
@@ -12167,6 +12542,24 @@ export type TSetIpAllowlistBody = {
 
 export type TSetIpAllowlistInput = { body: TSetIpAllowlistBody };
 
+export type TSetIpAllowlistEnforcementResponse = {
+  activity: v1Activity;
+};
+
+export type TSetIpAllowlistEnforcementBody = {
+  timestampMs?: string;
+  organizationId?: string;
+  /** Policy to update. */
+  allowlistId: string;
+  /** Whether the policy is enforced. */
+  enforced: boolean;
+  generateAppProofs?: boolean;
+};
+
+export type TSetIpAllowlistEnforcementInput = {
+  body: TSetIpAllowlistEnforcementBody;
+};
+
 export type TSetOrganizationFeatureResponse = {
   activity: v1Activity;
   /** Resulting list of organization features. */
@@ -12424,6 +12817,26 @@ export type TUpdateFiatRampCredentialBody = {
 
 export type TUpdateFiatRampCredentialInput = {
   body: TUpdateFiatRampCredentialBody;
+};
+
+export type TUpdateIpAllowlistRulesResponse = {
+  activity: v1Activity;
+};
+
+export type TUpdateIpAllowlistRulesBody = {
+  timestampMs?: string;
+  organizationId?: string;
+  /** Policy to update. */
+  allowlistId: string;
+  /** CIDRs to add. May be empty. */
+  addRules: v1IpAllowlistIntentRule[];
+  /** CIDRs to remove. May be empty. */
+  removeRules: string[];
+  generateAppProofs?: boolean;
+};
+
+export type TUpdateIpAllowlistRulesInput = {
+  body: TUpdateIpAllowlistRulesBody;
 };
 
 export type TUpdateMfaPolicyResponse = {
@@ -13005,7 +13418,7 @@ export type ProxyTGetAccountResponse = {
 };
 
 export type ProxyTGetAccountBody = {
-  /** Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'NAME', 'USERNAME', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN' */
+  /** Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN' */
   filterType: string;
   /** The value of the filter to apply for the specified type. For example, a specific email or name string. */
   filterValue: string;
@@ -13200,6 +13613,20 @@ export type ProxyTVerifyOtpV2Body = {
 };
 
 export type ProxyTVerifyOtpV2Input = { body: ProxyTVerifyOtpV2Body };
+
+export type ProxyTVerifyOtpV3Response = {
+  /** Enclave-signed verification token for the verified email or phone number. */
+  verificationToken: string;
+};
+
+export type ProxyTVerifyOtpV3Body = {
+  /** ID representing the result of an init OTP activity. */
+  otpId: string;
+  /** Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result. */
+  encryptedOtpBundle: string;
+};
+
+export type ProxyTVerifyOtpV3Input = { body: ProxyTVerifyOtpV3Body };
 
 export type ProxyTSignupResponse = {
   organizationId: string;

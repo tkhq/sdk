@@ -224,6 +224,10 @@ import type {
   TGetFiatOnRampQuotesResponse,
 } from "./public_api.fetcher";
 import type {
+  TListIpAllowlistsBody,
+  TListIpAllowlistsResponse,
+} from "./public_api.fetcher";
+import type {
   TListOauth2CredentialsBody,
   TListOauth2CredentialsResponse,
 } from "./public_api.fetcher";
@@ -354,6 +358,10 @@ import type {
   TCreateInvitationsResponse,
 } from "./public_api.fetcher";
 import type {
+  TCreateIpAllowlistsBody,
+  TCreateIpAllowlistsResponse,
+} from "./public_api.fetcher";
+import type {
   TCreateMfaPolicyBody,
   TCreateMfaPolicyResponse,
 } from "./public_api.fetcher";
@@ -472,6 +480,10 @@ import type {
 import type {
   TDeleteInvitationBody,
   TDeleteInvitationResponse,
+} from "./public_api.fetcher";
+import type {
+  TDeleteIpAllowlistsBody,
+  TDeleteIpAllowlistsResponse,
 } from "./public_api.fetcher";
 import type {
   TDeleteMfaPolicyBody,
@@ -688,6 +700,10 @@ import type {
   TSetIpAllowlistResponse,
 } from "./public_api.fetcher";
 import type {
+  TSetIpAllowlistEnforcementBody,
+  TSetIpAllowlistEnforcementResponse,
+} from "./public_api.fetcher";
+import type {
   TSetOrganizationFeatureBody,
   TSetOrganizationFeatureResponse,
 } from "./public_api.fetcher";
@@ -732,12 +748,20 @@ import type {
   TStampLoginResponse,
 } from "./public_api.fetcher";
 import type {
+  TTronSendTransactionBody,
+  TTronSendTransactionResponse,
+} from "./public_api.fetcher";
+import type {
   TUpdateFiatOnRampCredentialBody,
   TUpdateFiatOnRampCredentialResponse,
 } from "./public_api.fetcher";
 import type {
   TUpdateFiatRampCredentialBody,
   TUpdateFiatRampCredentialResponse,
+} from "./public_api.fetcher";
+import type {
+  TUpdateIpAllowlistRulesBody,
+  TUpdateIpAllowlistRulesResponse,
 } from "./public_api.fetcher";
 import type {
   TUpdateMfaPolicyBody,
@@ -1346,7 +1370,7 @@ export class TurnkeyClient {
   };
 
   /**
-   * Get IP allowlist and rules for an organization.
+   * Get one IP allowlist policy. public_key is required for an API key policy and absent for an organization policy.
    *
    * Sign the provided `TGetIpAllowlistBody` with the client's `stamp` function, and submit the request (POST /public/v1/query/get_ip_allowlist).
    *
@@ -2698,6 +2722,37 @@ export class TurnkeyClient {
   };
 
   /**
+   * List IP allowlist policies. An omitted type returns both.
+   *
+   * Sign the provided `TListIpAllowlistsBody` with the client's `stamp` function, and submit the request (POST /public/v1/query/list_ip_allowlists).
+   *
+   * See also {@link stampListIpAllowlists}.
+   */
+  listIpAllowlists = async (
+    input: TListIpAllowlistsBody,
+  ): Promise<TListIpAllowlistsResponse> => {
+    return this.request("/public/v1/query/list_ip_allowlists", input);
+  };
+
+  /**
+   * Produce a `SignedRequest` from `TListIpAllowlistsBody` by using the client's `stamp` function.
+   *
+   * See also {@link ListIpAllowlists}.
+   */
+  stampListIpAllowlists = async (
+    input: TListIpAllowlistsBody,
+  ): Promise<TSignedRequest> => {
+    const fullUrl = this.config.baseUrl + "/public/v1/query/list_ip_allowlists";
+    const body = JSON.stringify(input);
+    const stamp = await this.stamper.stamp(body);
+    return {
+      body: body,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  /**
    * List all OAuth 2.0 credentials within an organization.
    *
    * Sign the provided `TListOauth2CredentialsBody` with the client's `stamp` function, and submit the request (POST /public/v1/query/list_oauth2_credentials).
@@ -3768,6 +3823,38 @@ export class TurnkeyClient {
   };
 
   /**
+   * Create IP allowlist policies. An API key policy replaces the organization policy for that key.
+   *
+   * Sign the provided `TCreateIpAllowlistsBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/create_ip_allowlists).
+   *
+   * See also {@link stampCreateIpAllowlists}.
+   */
+  createIpAllowlists = async (
+    input: TCreateIpAllowlistsBody,
+  ): Promise<TCreateIpAllowlistsResponse> => {
+    return this.request("/public/v1/submit/create_ip_allowlists", input);
+  };
+
+  /**
+   * Produce a `SignedRequest` from `TCreateIpAllowlistsBody` by using the client's `stamp` function.
+   *
+   * See also {@link CreateIpAllowlists}.
+   */
+  stampCreateIpAllowlists = async (
+    input: TCreateIpAllowlistsBody,
+  ): Promise<TSignedRequest> => {
+    const fullUrl =
+      this.config.baseUrl + "/public/v1/submit/create_ip_allowlists";
+    const body = JSON.stringify(input);
+    const stamp = await this.stamper.stamp(body);
+    return {
+      body: body,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  /**
    * Create a new MFA policy for a user.
    *
    * Sign the provided `TCreateMfaPolicyBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/create_mfa_policy).
@@ -4720,6 +4807,38 @@ export class TurnkeyClient {
     input: TDeleteInvitationBody,
   ): Promise<TSignedRequest> => {
     const fullUrl = this.config.baseUrl + "/public/v1/submit/delete_invitation";
+    const body = JSON.stringify(input);
+    const stamp = await this.stamper.stamp(body);
+    return {
+      body: body,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  /**
+   * Delete IP allowlist policies and their CIDRs.
+   *
+   * Sign the provided `TDeleteIpAllowlistsBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/delete_ip_allowlists).
+   *
+   * See also {@link stampDeleteIpAllowlists}.
+   */
+  deleteIpAllowlists = async (
+    input: TDeleteIpAllowlistsBody,
+  ): Promise<TDeleteIpAllowlistsResponse> => {
+    return this.request("/public/v1/submit/delete_ip_allowlists", input);
+  };
+
+  /**
+   * Produce a `SignedRequest` from `TDeleteIpAllowlistsBody` by using the client's `stamp` function.
+   *
+   * See also {@link DeleteIpAllowlists}.
+   */
+  stampDeleteIpAllowlists = async (
+    input: TDeleteIpAllowlistsBody,
+  ): Promise<TSignedRequest> => {
+    const fullUrl =
+      this.config.baseUrl + "/public/v1/submit/delete_ip_allowlists";
     const body = JSON.stringify(input);
     const stamp = await this.stamper.stamp(body);
     return {
@@ -6548,6 +6667,41 @@ export class TurnkeyClient {
   };
 
   /**
+   * Set whether an IP allowlist policy is enforced.
+   *
+   * Sign the provided `TSetIpAllowlistEnforcementBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/set_ip_allowlist_enforcement).
+   *
+   * See also {@link stampSetIpAllowlistEnforcement}.
+   */
+  setIpAllowlistEnforcement = async (
+    input: TSetIpAllowlistEnforcementBody,
+  ): Promise<TSetIpAllowlistEnforcementResponse> => {
+    return this.request(
+      "/public/v1/submit/set_ip_allowlist_enforcement",
+      input,
+    );
+  };
+
+  /**
+   * Produce a `SignedRequest` from `TSetIpAllowlistEnforcementBody` by using the client's `stamp` function.
+   *
+   * See also {@link SetIpAllowlistEnforcement}.
+   */
+  stampSetIpAllowlistEnforcement = async (
+    input: TSetIpAllowlistEnforcementBody,
+  ): Promise<TSignedRequest> => {
+    const fullUrl =
+      this.config.baseUrl + "/public/v1/submit/set_ip_allowlist_enforcement";
+    const body = JSON.stringify(input);
+    const stamp = await this.stamper.stamp(body);
+    return {
+      body: body,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  /**
    * Set an organization feature. This activity must be approved by the current root quorum.
    *
    * Sign the provided `TSetOrganizationFeatureBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/set_organization_feature).
@@ -6894,6 +7048,38 @@ export class TurnkeyClient {
   };
 
   /**
+   * Submit a transaction intent describing a Tron transaction you would like to sign and broadcast.
+   *
+   * Sign the provided `TTronSendTransactionBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/tron_send_transaction).
+   *
+   * See also {@link stampTronSendTransaction}.
+   */
+  tronSendTransaction = async (
+    input: TTronSendTransactionBody,
+  ): Promise<TTronSendTransactionResponse> => {
+    return this.request("/public/v1/submit/tron_send_transaction", input);
+  };
+
+  /**
+   * Produce a `SignedRequest` from `TTronSendTransactionBody` by using the client's `stamp` function.
+   *
+   * See also {@link TronSendTransaction}.
+   */
+  stampTronSendTransaction = async (
+    input: TTronSendTransactionBody,
+  ): Promise<TSignedRequest> => {
+    const fullUrl =
+      this.config.baseUrl + "/public/v1/submit/tron_send_transaction";
+    const body = JSON.stringify(input);
+    const stamp = await this.stamper.stamp(body);
+    return {
+      body: body,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  /**
    * Deprecated: use UpdateFiatRampCredential.
    *
    * Sign the provided `TUpdateFiatOnRampCredentialBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/update_fiat_on_ramp_credential).
@@ -6955,6 +7141,38 @@ export class TurnkeyClient {
   ): Promise<TSignedRequest> => {
     const fullUrl =
       this.config.baseUrl + "/public/v1/submit/update_fiat_ramp_credential";
+    const body = JSON.stringify(input);
+    const stamp = await this.stamper.stamp(body);
+    return {
+      body: body,
+      stamp: stamp,
+      url: fullUrl,
+    };
+  };
+
+  /**
+   * Add and remove CIDRs on an IP allowlist policy.
+   *
+   * Sign the provided `TUpdateIpAllowlistRulesBody` with the client's `stamp` function, and submit the request (POST /public/v1/submit/update_ip_allowlist_rules).
+   *
+   * See also {@link stampUpdateIpAllowlistRules}.
+   */
+  updateIpAllowlistRules = async (
+    input: TUpdateIpAllowlistRulesBody,
+  ): Promise<TUpdateIpAllowlistRulesResponse> => {
+    return this.request("/public/v1/submit/update_ip_allowlist_rules", input);
+  };
+
+  /**
+   * Produce a `SignedRequest` from `TUpdateIpAllowlistRulesBody` by using the client's `stamp` function.
+   *
+   * See also {@link UpdateIpAllowlistRules}.
+   */
+  stampUpdateIpAllowlistRules = async (
+    input: TUpdateIpAllowlistRulesBody,
+  ): Promise<TSignedRequest> => {
+    const fullUrl =
+      this.config.baseUrl + "/public/v1/submit/update_ip_allowlist_rules";
     const body = JSON.stringify(input);
     const stamp = await this.stamper.stamp(body);
     return {
