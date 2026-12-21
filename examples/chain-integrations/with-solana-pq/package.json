@@ -1,0 +1,29 @@
+{
+  "name": "@turnkey/example-with-solana-pq",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "attestation-self-test": "tsx src/attestationSelfTest.ts",
+    "size-budget": "tsx src/sizeBudget.ts",
+    "generate-pq-key": "tsx src/generatePqKey.ts",
+    "publish-attestation": "tsx src/publishAttestation.ts",
+    "verify-attestation": "tsx src/verifyAttestation.ts",
+    "clean": "rimraf ./dist ./.cache",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0",
+    "@noble/post-quantum": "0.7.1",
+    "@solana/web3.js": "1.98.4",
+    "@turnkey/api-key-stamper": "workspace:*",
+    "@turnkey/encoding": "workspace:*",
+    "@turnkey/http": "workspace:*",
+    "@turnkey/sdk-server": "workspace:*",
+    "@turnkey/solana": "workspace:*",
+    "dotenv": "16.0.3"
+  },
+  "devDependencies": {
+    "typescript": "5.4.3"
+  }
+}
