@@ -37,3 +37,16 @@ export function convertTurnkeyApiKeyToJwk(input: {
 
   return jwk;
 }
+
+/** Returns true when two byte arrays are the same length and contents. */
+export const equalBytes = (left: Uint8Array, right: Uint8Array): boolean => {
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) {
+    diff |= left[i]! ^ right[i]!;
+  }
+  return diff === 0;
+};

@@ -1,13 +1,24 @@
 import * as crypto from "crypto";
 import { test, expect, beforeAll } from "@jest/globals";
 import { signWithApiKey as signUniversal } from "../index";
-import { assertValidSignature } from "./shared";
-import { signWithApiKey as signNode } from "../nodecrypto";
-import { signWithApiKey as signWeb } from "../webcrypto";
-import { signWithApiKey as signPureJS } from "../purejs";
-
 import { readFixture } from "../__fixtures__/shared";
-import { generateKeyPairWithOpenSsl } from "./shared";
+import { assertValidSignature, generateKeyPairWithOpenSsl } from "./shared";
+
+const signNode = (input: {
+  content: string;
+  publicKey: string;
+  privateKey: string;
+}) => signUniversal(input, "node");
+const signWeb = (input: {
+  content: string;
+  publicKey: string;
+  privateKey: string;
+}) => signUniversal(input, "browser");
+const signPureJS = (input: {
+  content: string;
+  publicKey: string;
+  privateKey: string;
+}) => signUniversal(input, "purejs");
 
 beforeAll(() => {
   // @ts-expect-error -- polyfilling the runtime for "webcrypto" and "universal"

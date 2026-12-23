@@ -4,16 +4,28 @@ import {
   uint8ArrayToHexString,
 } from "@turnkey/encoding";
 import { fromDerSignature } from "@turnkey/crypto";
+import {
+  ApiKeyCurve,
+  ApiKeyCurveParams,
+  isMlDsaAlgorithm,
+  type ApiKeyAlgorithm,
+} from "./apiKeyCurve";
+import { signWithApiKeyEcdsa } from "./ecdsa";
+import { signWithApiKeyMldsa } from "./mldsa";
 
 // Header name for an API key stamp
 const stampHeaderName = "X-Stamp";
 
 export type Runtime = "browser" | "node" | "purejs";
 
+export { ApiKeyCurve, type ApiKeyAlgorithm };
+
 export type TApiKeyStamperConfig = {
   apiPublicKey: string;
   apiPrivateKey: string;
   runtimeOverride?: Runtime | undefined;
+  // Defaults to `API_KEY_CURVE_P256`
+  algorithm?: ApiKeyAlgorithm | undefined;
 };
 
 export enum SignatureFormat {
@@ -59,21 +71,16 @@ export const signWithApiKey = async (
     content: string;
     publicKey: string;
     privateKey: string;
+    // Defaults to `API_KEY_CURVE_P256`
+    algorithm?: ApiKeyAlgorithm | undefined;
   },
   runtimeOverride?: Runtime | undefined,
 ): Promise<string> => {
-  const runtime = runtimeOverride ?? detectRuntime();
-
-  switch (runtime) {
-    case "browser":
-      return (await import("./webcrypto")).signWithApiKey(input);
-    case "node":
-      return (await import("./nodecrypto")).signWithApiKey(input);
-    case "purejs":
-      return (await import("./purejs")).signWithApiKey(input);
-    default:
-      throw new Error(`Unsupported runtime: ${runtime}`);
+  if (isMlDsaAlgorithm(input.algorithm ?? ApiKeyCurve.API_KEY_CURVE_P256)) {
+    return signWithApiKeyMldsa(input);
   }
+
+  return signWithApiKeyEcdsa(input, runtimeOverride ?? detectRuntime());
 };
 
 /**
@@ -83,11 +90,20 @@ export class ApiKeyStamper {
   apiPublicKey: string;
   apiPrivateKey: string;
   runtimeOverride?: Runtime | undefined;
+  algorithm: ApiKeyAlgorithm;
 
   constructor(config: TApiKeyStamperConfig) {
     this.apiPublicKey = config.apiPublicKey;
     this.apiPrivateKey = config.apiPrivateKey;
     this.runtimeOverride = config.runtimeOverride;
+    this.algorithm = config.algorithm ?? ApiKeyCurve.API_KEY_CURVE_P256;
+
+    if (
+      this.algorithm !== ApiKeyCurve.API_KEY_CURVE_P256 &&
+      !isMlDsaAlgorithm(this.algorithm)
+    ) {
+      throw new Error(`Unsupported API key algorithm: ${this.algorithm}`);
+    }
   }
 
   async stamp(payload: string) {
@@ -96,13 +112,15 @@ export class ApiKeyStamper {
         publicKey: this.apiPublicKey,
         privateKey: this.apiPrivateKey,
         content: payload,
+        algorithm: this.algorithm,
       },
       this.runtimeOverride,
     );
 
+    const params = ApiKeyCurveParams[this.algorithm];
     const stamp = {
-      publicKey: this.apiPublicKey,
-      scheme: "SIGNATURE_SCHEME_TK_API_P256",
+      publicKey: params.stampPublicKey(this.apiPublicKey),
+      scheme: params.scheme,
       signature,
     };
 
@@ -113,6 +131,10 @@ export class ApiKeyStamper {
   }
 
   async sign(payload: string, format: SignatureFormat) {
+    if (this.algorithm !== ApiKeyCurve.API_KEY_CURVE_P256) {
+      throw new Error("sign only supports P-256 API keys");
+    }
+
     switch (format) {
       case SignatureFormat.Raw: {
         const derSignature = await signWithApiKey(

@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { convertTurnkeyApiKeyToJwk } from "./utils";
+import { convertTurnkeyApiKeyToJwk } from "../utils";
 import { uint8ArrayToHexString } from "@turnkey/encoding";
 
 export const signWithApiKey = async (input: {
