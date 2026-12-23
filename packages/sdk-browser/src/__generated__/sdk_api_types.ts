@@ -653,6 +653,17 @@ export type TGetFiatOnRampQuotesBody = Omit<
 > &
   queryOverrideParams;
 
+export type TListIpAllowlistsResponse =
+  operations["PublicApiService_ListIpAllowlists"]["responses"]["200"]["schema"];
+
+export type TListIpAllowlistsInput = { body: TListIpAllowlistsBody };
+
+export type TListIpAllowlistsBody = Omit<
+  operations["PublicApiService_ListIpAllowlists"]["parameters"]["body"]["body"],
+  "organizationId"
+> &
+  queryOverrideParams;
+
 export type TListOauth2CredentialsResponse =
   operations["PublicApiService_ListOauth2Credentials"]["responses"]["200"]["schema"];
 
@@ -1006,6 +1017,16 @@ export type TCreateInvitationsBody =
   operations["PublicApiService_CreateInvitations"]["parameters"]["body"]["body"]["parameters"] &
     commandOverrideParams;
 
+export type TCreateIpAllowlistsResponse =
+  operations["PublicApiService_CreateIpAllowlists"]["responses"]["200"]["schema"]["activity"]["result"]["createIpAllowlistsResult"] &
+    definitions["v1ActivityResponse"];
+
+export type TCreateIpAllowlistsInput = { body: TCreateIpAllowlistsBody };
+
+export type TCreateIpAllowlistsBody =
+  operations["PublicApiService_CreateIpAllowlists"]["parameters"]["body"]["body"]["parameters"] &
+    commandOverrideParams;
+
 export type TCreateMfaPolicyResponse =
   operations["PublicApiService_CreateMfaPolicy"]["responses"]["200"]["schema"]["activity"]["result"]["createMfaPolicyResult"] &
     definitions["v1ActivityResponse"];
@@ -1305,6 +1326,16 @@ export type TDeleteInvitationInput = { body: TDeleteInvitationBody };
 
 export type TDeleteInvitationBody =
   operations["PublicApiService_DeleteInvitation"]["parameters"]["body"]["body"]["parameters"] &
+    commandOverrideParams;
+
+export type TDeleteIpAllowlistsResponse =
+  operations["PublicApiService_DeleteIpAllowlists"]["responses"]["200"]["schema"]["activity"]["result"]["deleteIpAllowlistsResult"] &
+    definitions["v1ActivityResponse"];
+
+export type TDeleteIpAllowlistsInput = { body: TDeleteIpAllowlistsBody };
+
+export type TDeleteIpAllowlistsBody =
+  operations["PublicApiService_DeleteIpAllowlists"]["parameters"]["body"]["body"]["parameters"] &
     commandOverrideParams;
 
 export type TDeleteMfaPolicyResponse =
@@ -1880,6 +1911,18 @@ export type TSetIpAllowlistBody =
   operations["PublicApiService_SetIpAllowlist"]["parameters"]["body"]["body"]["parameters"] &
     commandOverrideParams;
 
+export type TSetIpAllowlistEnforcementResponse =
+  operations["PublicApiService_SetIpAllowlistEnforcement"]["responses"]["200"]["schema"]["activity"]["result"]["setIpAllowlistEnforcementResult"] &
+    definitions["v1ActivityResponse"];
+
+export type TSetIpAllowlistEnforcementInput = {
+  body: TSetIpAllowlistEnforcementBody;
+};
+
+export type TSetIpAllowlistEnforcementBody =
+  operations["PublicApiService_SetIpAllowlistEnforcement"]["parameters"]["body"]["body"]["parameters"] &
+    commandOverrideParams;
+
 export type TSetOrganizationFeatureResponse =
   operations["PublicApiService_SetOrganizationFeature"]["responses"]["200"]["schema"]["activity"]["result"]["setOrganizationFeatureResult"] &
     definitions["v1ActivityResponse"];
@@ -2018,6 +2061,18 @@ export type TUpdateFiatRampCredentialInput = {
 
 export type TUpdateFiatRampCredentialBody =
   operations["PublicApiService_UpdateFiatRampCredential"]["parameters"]["body"]["body"]["parameters"] &
+    commandOverrideParams;
+
+export type TUpdateIpAllowlistRulesResponse =
+  operations["PublicApiService_UpdateIpAllowlistRules"]["responses"]["200"]["schema"]["activity"]["result"]["updateIpAllowlistRulesResult"] &
+    definitions["v1ActivityResponse"];
+
+export type TUpdateIpAllowlistRulesInput = {
+  body: TUpdateIpAllowlistRulesBody;
+};
+
+export type TUpdateIpAllowlistRulesBody =
+  operations["PublicApiService_UpdateIpAllowlistRules"]["parameters"]["body"]["body"]["parameters"] &
     commandOverrideParams;
 
 export type TUpdateMfaPolicyResponse =

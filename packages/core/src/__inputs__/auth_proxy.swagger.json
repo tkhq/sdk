@@ -365,6 +365,38 @@
         "tags": ["Auth"]
       }
     },
+    "/v1/otp_verify_v3": {
+      "post": {
+        "summary": "Verify OTP v3",
+        "description": "Verify the OTP code previously sent to the user's contact and return a generic verification token.",
+        "operationId": "AuthProxyService_VerifyOtpV3",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1VerifyOtpV3Response"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1VerifyOtpV3Request"
+            }
+          }
+        ],
+        "tags": ["Auth"]
+      }
+    },
     "/v1/signup": {
       "post": {
         "summary": "Signup",
@@ -639,7 +671,8 @@
       "enum": [
         "API_KEY_CURVE_P256",
         "API_KEY_CURVE_SECP256K1",
-        "API_KEY_CURVE_ED25519"
+        "API_KEY_CURVE_ED25519",
+        "API_KEY_CURVE_ML_DSA_44"
       ]
     },
     "v1ApiKeyParamsV2": {
@@ -780,7 +813,7 @@
       "properties": {
         "filterType": {
           "type": "string",
-          "description": "Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'NAME', 'USERNAME', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN'"
+          "description": "Specifies the type of filter to apply, i.e 'CREDENTIAL_ID', 'EMAIL', 'PHONE_NUMBER', 'OIDC_TOKEN', 'OAUTH_CLAIM', 'PUBLIC_KEY', or 'WALLET_AUTH_TOKEN'"
         },
         "filterValue": {
           "type": "string",
@@ -1527,6 +1560,30 @@
         "verificationToken": {
           "type": "string",
           "description": "Verification Token containing a unique id, expiry, verification type, contact signed by Turnkey's enclaves. Verification status of a user is updated when the token is consumed (in OTP_LOGIN requests)"
+        }
+      },
+      "required": ["verificationToken"]
+    },
+    "v1VerifyOtpV3Request": {
+      "type": "object",
+      "properties": {
+        "otpId": {
+          "type": "string",
+          "description": "ID representing the result of an init OTP activity."
+        },
+        "encryptedOtpBundle": {
+          "type": "string",
+          "description": "Encrypted bundle containing the OTP code and a client-generated public key. Turnkey's secure enclaves will decrypt this bundle, verify the OTP code, and issue a verification token. Encrypted using the target encryption key provided in the INIT_OTP activity result."
+        }
+      },
+      "required": ["otpId", "encryptedOtpBundle"]
+    },
+    "v1VerifyOtpV3Response": {
+      "type": "object",
+      "properties": {
+        "verificationToken": {
+          "type": "string",
+          "description": "Enclave-signed verification token for the verified email or phone number."
         }
       },
       "required": ["verificationToken"]
