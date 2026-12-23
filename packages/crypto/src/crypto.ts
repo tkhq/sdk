@@ -713,11 +713,18 @@ export const toDerSignature = (rawSignature: string) => {
       throw new Error("Invalid integer: input is undefined or empty.");
     }
 
-    // Add a leading zero if the integer's most significant byte is >= 0x80
-    const needsPadding = integer[0] & 0x80;
+    // DER needs the minimal encoding: strip leading zero bytes, but keep at least one byte
+    let start = 0;
+    while (start < integer.length - 1 && integer[start] === 0x00) {
+      start++;
+    }
+    const minimalInteger = integer.slice(start);
+
+    // Add a leading zero if the most significant byte is >= 0x80
+    const needsPadding = minimalInteger[0]! & 0x80;
     const paddedInteger = needsPadding
-      ? new Uint8Array([0x00, ...integer])
-      : integer;
+      ? new Uint8Array([0x00, ...minimalInteger])
+      : minimalInteger;
 
     // Prepend the integer tag (0x02) and length
     return new Uint8Array([0x02, paddedInteger.length, ...paddedInteger]);
