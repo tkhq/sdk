@@ -59,6 +59,9 @@ export class TurnkeyServerSDK {
       apiPublicKey: apiCredentials?.apiPublicKey ?? this.config.apiPublicKey,
       apiPrivateKey: apiCredentials?.apiPrivateKey ?? this.config.apiPrivateKey,
       runtimeOverride: this.config.runtimeOverride,
+      algorithm: apiCredentials
+        ? apiCredentials.stamperAlgorithm
+        : this.config.stamperAlgorithm,
     });
 
     return new TurnkeyApiClient({
