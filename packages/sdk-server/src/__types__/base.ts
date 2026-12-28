@@ -1,4 +1,4 @@
-import type { Runtime } from "@turnkey/api-key-stamper";
+import type { ApiKeyAlgorithm, Runtime } from "@turnkey/api-key-stamper";
 import type { WalletType } from "@turnkey/wallet-stamper";
 import type {
   TStamper,
@@ -38,11 +38,13 @@ export interface TurnkeySDKServerConfig {
   defaultOrganizationId: string;
   activityPoller?: TActivityPollerConfig | undefined;
   runtimeOverride?: Runtime | undefined;
+  stamperAlgorithm?: ApiKeyAlgorithm | undefined;
 }
 
 export interface ApiCredentials {
   apiPublicKey: string;
   apiPrivateKey: string;
+  stamperAlgorithm?: ApiKeyAlgorithm | undefined;
 }
 
 export type GetOrCreateSuborgRequest = {

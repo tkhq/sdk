@@ -51,6 +51,9 @@ export type {
 
 export * from "@turnkey/sdk-types";
 
+// API key curves
+export { ApiKeyCurve, type ApiKeyAlgorithm } from "@turnkey/api-key-stamper";
+
 // Secrets API convenience types (see ./secrets)
 export * from "./secrets";
 
