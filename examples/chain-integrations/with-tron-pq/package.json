@@ -1,0 +1,27 @@
+{
+  "name": "@turnkey/example-with-tron-pq",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "encoding-self-test": "tsx src/encodingSelfTest.ts",
+    "conformance-test": "tsx src/conformanceTest.ts",
+    "check-network": "tsx src/checkNetwork.ts",
+    "generate-pq-key": "tsx src/generatePqKey.ts",
+    "add-pq-signer": "tsx src/addPqSigner.ts",
+    "hybrid-transfer": "tsx src/hybridTransfer.ts",
+    "clean": "rimraf ./dist ./.cache",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@noble/post-quantum": "0.7.1",
+    "@turnkey/api-key-stamper": "workspace:*",
+    "@turnkey/http": "workspace:*",
+    "@turnkey/sdk-server": "workspace:*",
+    "bs58check": "4.0.0",
+    "dotenv": "16.0.3"
+  },
+  "devDependencies": {
+    "typescript": "5.4.3"
+  }
+}
