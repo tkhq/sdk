@@ -1,6 +1,6 @@
 {
   "name": "@turnkey/api-key-stamper",
-  "version": "0.6.21",
+  "version": "0.7.0",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "exports": {

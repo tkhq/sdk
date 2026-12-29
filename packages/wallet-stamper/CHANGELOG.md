@@ -1,5 +1,12 @@
 # @turnkey/wallet-stamper
 
+## 1.1.34
+
+### Patch Changes
+
+- Updated dependencies [[`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c), [`9f67f04`](https://github.com/tkhq/sdk/commit/9f67f0454d4792afc3aa5217abe02071121b4d2e)]:
+  - @turnkey/crypto@2.16.0
+
 ## 1.1.33
 
 ### Patch Changes

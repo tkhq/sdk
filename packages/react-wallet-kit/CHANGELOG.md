@@ -1,5 +1,21 @@
 # @turnkey/react-wallet-kit
 
+## 2.11.0
+
+### Minor Changes
+
+- [#1703](https://github.com/tkhq/sdk/pull/1703) [`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb) Author [@hadrelandon](https://github.com/hadrelandon) - Sync generated clients and types with mono `main`.
+
+### Patch Changes
+
+- [#1699](https://github.com/tkhq/sdk/pull/1699) [`bcb5482`](https://github.com/tkhq/sdk/commit/bcb54822a79f2167ff5e2d4703b0119fabe09b2d) Author [@MasterHW](https://github.com/MasterHW) - Fix `createSubOrganization` resolving without `subOrganizationId` and `rootUserIds`. It submits `ACTIVITY_TYPE_CREATE_SUB_ORGANIZATION_V8` but read `createSubOrganizationResultV9`; it now reads `createSubOrganizationResultV8`, the result the API returns for V8. The sub-organization was always created; only the returned fields were missing.
+
+- [#1701](https://github.com/tkhq/sdk/pull/1701) [`af0a2fa`](https://github.com/tkhq/sdk/commit/af0a2faf22a02ee3e88c87cfe2d00379fe1d8431) Thanks [@t-vila](https://github.com/t-vila)! - Fix a crash on startup when the Auth Proxy config has no enabled providers (for example, only a custom OIDC provider with email and SMS OTP turned off). The Auth Proxy omits `enabledProviders` from its response when the list is empty, which made `TurnkeyProvider` throw `Cannot read properties of undefined (reading 'includes')`. A missing list is now treated as empty.
+
+- Updated dependencies [[`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb), [`bcb5482`](https://github.com/tkhq/sdk/commit/bcb54822a79f2167ff5e2d4703b0119fabe09b2d)]:
+  - @turnkey/sdk-types@1.15.0
+  - @turnkey/core@2.17.0
+
 ## 2.10.0
 
 ### Minor Changes

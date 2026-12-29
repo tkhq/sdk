@@ -1,5 +1,19 @@
 # @turnkey/spark
 
+## 0.4.0
+
+### Minor Changes
+
+- [#1645](https://github.com/tkhq/sdk/pull/1645) [`8dd95db`](https://github.com/tkhq/sdk/commit/8dd95db4bacd1020b2f4c2d3166af31720dc5ce7) Author [@janjakubnanista](https://github.com/janjakubnanista) - `TurnkeySparkWallet` only accepts `TurnkeySparkSigner` as its `signer` argument.
+
+- [#1696](https://github.com/tkhq/sdk/pull/1696) [`7132907`](https://github.com/tkhq/sdk/commit/71329076aeada11c609c5fb3eb9f734f406c9af4) Author [@janjakubnanista](https://github.com/janjakubnanista) - Disable `refundStaticDeposit` & `refundAndBroadcastStaticDeposit` on `TurnkeySparkWallet`. These methods use signing paths not possible through the Turnkey API.
+
+### Patch Changes
+
+- Updated dependencies [[`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c), [`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb), [`bcb5482`](https://github.com/tkhq/sdk/commit/bcb54822a79f2167ff5e2d4703b0119fabe09b2d)]:
+  - @turnkey/sdk-server@8.13.0
+  - @turnkey/core@2.17.0
+
 ## 0.3.22
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @turnkey/indexed-db-stamper
 
+## 1.3.16
+
+### Patch Changes
+
+- Updated dependencies [[`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb)]:
+  - @turnkey/sdk-types@1.15.0
+
 ## 1.3.15
 
 ### Patch Changes

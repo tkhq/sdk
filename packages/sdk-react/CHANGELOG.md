@@ -1,5 +1,16 @@
 # @turnkey/sdk-react
 
+## 6.0.21
+
+### Patch Changes
+
+- Updated dependencies [[`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c), [`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb), [`9f67f04`](https://github.com/tkhq/sdk/commit/9f67f0454d4792afc3aa5217abe02071121b4d2e), [`bcb5482`](https://github.com/tkhq/sdk/commit/bcb54822a79f2167ff5e2d4703b0119fabe09b2d)]:
+  - @turnkey/sdk-server@8.13.0
+  - @turnkey/crypto@2.16.0
+  - @turnkey/sdk-browser@8.11.0
+  - @turnkey/sdk-types@1.15.0
+  - @turnkey/wallet-stamper@1.1.34
+
 ## 6.0.20
 
 ### Patch Changes
