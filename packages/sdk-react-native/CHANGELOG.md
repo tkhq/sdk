@@ -1,5 +1,15 @@
 # @turnkey/sdk-react-native
 
+## 1.5.38
+
+### Patch Changes
+
+- Updated dependencies [[`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c), [`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb), [`9f67f04`](https://github.com/tkhq/sdk/commit/9f67f0454d4792afc3aa5217abe02071121b4d2e), [`9f67f04`](https://github.com/tkhq/sdk/commit/9f67f0454d4792afc3aa5217abe02071121b4d2e)]:
+  - @turnkey/api-key-stamper@0.7.0
+  - @turnkey/crypto@2.16.0
+  - @turnkey/http@6.11.0
+  - @turnkey/react-native-passkey-stamper@1.2.31
+
 ## 1.5.37
 
 ### Patch Changes

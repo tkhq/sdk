@@ -1,5 +1,12 @@
 # @turnkey/gas-station
 
+## 24.0.0
+
+### Patch Changes
+
+- Updated dependencies [[`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c), [`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb), [`bcb5482`](https://github.com/tkhq/sdk/commit/bcb54822a79f2167ff5e2d4703b0119fabe09b2d)]:
+  - @turnkey/sdk-server@8.13.0
+
 ## 23.0.0
 
 ### Patch Changes

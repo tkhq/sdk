@@ -1,5 +1,16 @@
 # @turnkey/ethers
 
+## 1.3.54
+
+### Patch Changes
+
+- Updated dependencies [[`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c), [`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb), [`9f67f04`](https://github.com/tkhq/sdk/commit/9f67f0454d4792afc3aa5217abe02071121b4d2e), [`bcb5482`](https://github.com/tkhq/sdk/commit/bcb54822a79f2167ff5e2d4703b0119fabe09b2d)]:
+  - @turnkey/api-key-stamper@0.7.0
+  - @turnkey/sdk-server@8.13.0
+  - @turnkey/sdk-browser@8.11.0
+  - @turnkey/core@2.17.0
+  - @turnkey/http@6.11.0
+
 ## 1.3.53
 
 ### Patch Changes

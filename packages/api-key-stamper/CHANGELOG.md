@@ -1,5 +1,18 @@
 # @turnkey/api-key-stamper
 
+## 0.7.0
+
+### Minor Changes
+
+- [#1707](https://github.com/tkhq/sdk/pull/1707) [`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c) Author [@hadrelandon](https://github.com/hadrelandon) - Require Node 20.19 or later. `@turnkey/sdk-server` now supports ML-DSA-44 API keys: pass `stamperAlgorithm` to `Turnkey` or `apiClient()`. P-256 is still the default.
+
+- [#1702](https://github.com/tkhq/sdk/pull/1702) [`9f67f04`](https://github.com/tkhq/sdk/commit/9f67f0454d4792afc3aa5217abe02071121b4d2e) Author [@hadrelandon](https://github.com/hadrelandon) - Add ML-DSA-44 API keys. Pass `algorithm: "API_KEY_CURVE_ML_DSA_44"` to `ApiKeyStamper` to stamp with a post-quantum key. P-256 is the default.
+
+### Patch Changes
+
+- Updated dependencies [[`0f9eac9`](https://github.com/tkhq/sdk/commit/0f9eac9692f8f2eba4e18a4ebf949e7268d9c66c), [`9f67f04`](https://github.com/tkhq/sdk/commit/9f67f0454d4792afc3aa5217abe02071121b4d2e)]:
+  - @turnkey/crypto@2.16.0
+
 ## 0.6.21
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @turnkey/react-native-passkey-stamper
 
+## 1.2.31
+
+### Patch Changes
+
+- Updated dependencies [[`6b2437f`](https://github.com/tkhq/sdk/commit/6b2437fb64a0f097d5a5cd1e17bfdcb52dc8adbb)]:
+  - @turnkey/http@6.11.0
+
 ## 1.2.30
 
 ### Patch Changes
