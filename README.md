@@ -134,10 +134,10 @@ The below examples will require a local installation of `node.js`. Follow the sp
 | Example                                                                                            | Description                                                                                                                                                                              |
 | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`demo-consumer-wallet`](https://github.com/tkhq/demo-consumer-wallet)                             | A minimal consumer wallet app powered by Turnkey and WalletConnect                                                                                                                       |
-| [`demo-passkey-wallet`](https://github.com/tkhq/demo-passkey-wallet)                               | A minimal consumer wallet app powered by Turnkey and passkeys                                                                                                                            |
-| [`demo-ethers-passkeys`](https://github.com/tkhq/demo-ethers-passkeys)                             | A NextJS app that demonstrates how to use `@turnkey/ethers` to build a passkey-powered application                                                                                       |
-| [`demo-viem-passkeys`](https://github.com/tkhq/demo-viem-passkeys)                                 | A NextJS app that demonstrates how to use `@turnkey/viem` to build a passkey-powered application                                                                                         |
-| [`react-native-demo-wallet`](https://github.com/tkhq/react-native-demo-wallet)                     | A React Native app that demonstrates how to use the Turnkey's JavaScript packages in a mobile environment to authenticate users, create wallets, export wallets, sign messages, and more |
+| [`demo-passkey-wallet`](https://github.com/tkhq/demo-passkey-wallet)                               | Archived passkey wallet demo; use the [embedded wallet demo](https://github.com/tkhq/demo-embedded-wallet) for new integrations.                                                         |
+| [`demo-ethers-passkeys`](https://github.com/tkhq/demo-ethers-passkeys)                             | Deprecated; see [passkey authentication](/examples/authentication/with-passkeys/) and [Ethers integration](/examples/chain-integrations/with-ethers/).                                   |
+| [`demo-viem-passkeys`](https://github.com/tkhq/demo-viem-passkeys)                                 | Deprecated; see [passkey authentication](/examples/authentication/with-passkeys/) and [Viem integration](/examples/chain-integrations/with-viem/).                                       |
+| [`react-native-demo-wallet`](https://github.com/tkhq/react-native-demo-wallet)                     | Deprecated; use the [React Native Wallet Kit example](/examples/demos/with-react-native-wallet-kit/).                                                                                    |
 | [`flutter-demo-app`](https://github.com/tkhq/dart-sdk/tree/main/examples/flutter-demo-app)         | A Flutter app that demonstrates how to use the Turnkey's Flutter packages to authenticate users, create wallets, export wallets, sign messages, and more                                 |
 | [`deployer`](/examples/advanced/deployer/)                                                         | Compile and deploy a smart contract                                                                                                                                                      |
 | [`email-auth`](/examples/authentication/email-auth/)                                               | A NextJS app demonstrating a complete email auth flow using Turnkey iframes                                                                                                              |
@@ -167,16 +167,20 @@ https://github.com/tkhq/demo-consumer-wallet/assets/127255904/2c3409df-2d7c-4ec3
 
 See https://github.com/tkhq/demo-consumer-wallet for the code.
 
-### Demo Passkey Wallet ([code](https://github.com/tkhq/demo-passkey-wallet), [live link](https://wallet.tx.xyz))
+### Demo Passkey Wallet ([legacy code](https://github.com/tkhq/demo-passkey-wallet))
+
+**Archived.** For new integrations, use the [Demo Embedded Wallet](https://github.com/tkhq/demo-embedded-wallet).
 
 A wallet application showing how users can register and authenticate using passkeys.
 This demo uses the Turnkey API to create a new [Turnkey Sub-Organization](https://docs.turnkey.com/concepts/sub-organizations) for each user, create a testnet Ethereum address and send a transaction on Sepolia (ETH testnet).
 
 <img src="./img/demo-passkey-wallet.png" alt="homepage screenshot" width="800px" />
 
-See https://wallet.tx.xyz (and https://github.com/tkhq/demo-passkey-wallet for the code).
+See https://github.com/tkhq/demo-passkey-wallet for the historical source code.
 
 ### Demo Ethers Passkeys ([code](https://github.com/tkhq/demo-ethers-passkeys))
+
+**Deprecated.** For new integrations, see [passkey authentication](/examples/authentication/with-passkeys/) and the [Ethers example](/examples/chain-integrations/with-ethers/).
 
 A simple application demonstrating how to create sub-organizations, create private keys, and sign with the [`@turnkey/ethers`](https://github.com/tkhq/sdk/tree/main/packages/ethers) signer, using passkeys.
 
@@ -186,6 +190,8 @@ See https://github.com/tkhq/demo-ethers-passkeys for the code.
 
 ### Demo Viem Passkeys ([code](https://github.com/tkhq/demo-viem-passkeys))
 
+**Deprecated.** For new integrations, see [passkey authentication](/examples/authentication/with-passkeys/) and the [Viem example](/examples/chain-integrations/with-viem/).
+
 A similar, simple application demonstrating how to create sub-organizations, create private keys, and sign with the [`@turnkey/viem`](https://github.com/tkhq/sdk/tree/main/packages/viem) signer, using passkeys.
 
 <img src="./img/viem-ui-screenshot.png" alt="homepage screenshot" width="800px" />
@@ -193,6 +199,8 @@ A similar, simple application demonstrating how to create sub-organizations, cre
 See https://github.com/tkhq/demo-viem-passkeys for the code.
 
 ### React Native Demo App ([code](https://github.com/tkhq/react-native-demo-wallet))
+
+**Deprecated.** For new integrations, use the [React Native Wallet Kit example](/examples/demos/with-react-native-wallet-kit/).
 
 A React Native app that demonstrates how to use the Turnkey's JavaScript packages in a mobile environment to authenticate users, create wallets, export wallets, sign messages, and more
 
