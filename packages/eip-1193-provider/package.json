@@ -58,7 +58,6 @@
     "viem": "2.57.10"
   },
   "devDependencies": {
-    "hardhat": "2.26.3",
     "typescript": "5.4.3"
   }
 }

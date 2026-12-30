@@ -61,8 +61,6 @@
     "sha256-uint8array": "0.10.7"
   },
   "devDependencies": {
-    "@babel/core": "7.29.6",
-    "@rollup/plugin-babel": "5.3.0",
     "react": "19.2.3",
     "react-native": "0.86.3"
   }

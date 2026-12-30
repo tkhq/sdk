@@ -57,11 +57,9 @@
     "@turnkey/indexed-db-stamper": "workspace:*",
     "@turnkey/sdk-types": "workspace:*",
     "buffer": "6.0.3",
-    "cross-fetch": "3.2.0",
     "hpke-js": "1.6.5"
   },
   "devDependencies": {
-    "glob": "14.0.9",
     "typescript": "5.4.3"
   },
   "engines": {

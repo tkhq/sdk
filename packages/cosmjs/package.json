@@ -52,7 +52,6 @@
     "@cosmjs/crypto": "0.34.1",
     "@cosmjs/encoding": "0.34.1",
     "@cosmjs/proto-signing": "0.34.1",
-    "@turnkey/api-key-stamper": "workspace:*",
     "@turnkey/http": "workspace:*",
     "@turnkey/sdk-browser": "workspace:*",
     "@turnkey/sdk-server": "workspace:*",
