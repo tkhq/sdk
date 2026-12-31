@@ -221,8 +221,9 @@ export function ExternalWalletSelector(props: ExternalWalletSelectorProps) {
     const provider = group[0]!;
     const isConnected = !!canDisconnect(provider, shouldShowDisconnect);
 
-    // Single chain - direct action
-    if (group.length === 1) {
+    // Single chain - direct action. WalletConnect is the exception: its QR code
+    // or app list has to be shown first, however many chains are configured.
+    if (group.length === 1 && (isConnected || !isWalletConnect(provider))) {
       if (isConnected) {
         handleDisconnect(provider);
       } else {
@@ -231,7 +232,7 @@ export function ExternalWalletSelector(props: ExternalWalletSelectorProps) {
       return;
     }
 
-    // Multiple chains - need chain selector
+    // WalletConnect, or multiple chains - need a further screen
     if (isWalletConnect(provider)) {
       pushWalletConnectFlow(group);
     } else {
