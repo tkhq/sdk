@@ -67,7 +67,7 @@ const getFormatConfig = (format) => {
       babel({
         babelHelpers: "bundled",
         extensions: [".js", ".jsx", ".ts", ".tsx"],
-        include: ["src/**/*", "node_modules/@mui/icons-material/**/*"],
+        include: ["src/**/*"],
         presets: [
           [
             "@babel/preset-env",
@@ -82,12 +82,11 @@ const getFormatConfig = (format) => {
       }),
       // Preserve directives such as "use client" or "use server"
       preserveDirectives(),
-      // Mark most dependencies as external, except @mui/icons-material
+      // Mark dependencies as external
       nodeExternals({
         packagePath: pkgPath,
         builtinsPrefix: "ignore",
         deps: true,
-        include: ["@mui/icons-material"],
       }),
       // Handle assets like images and fonts
       url({

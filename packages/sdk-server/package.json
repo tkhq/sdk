@@ -53,11 +53,7 @@
     "@turnkey/http": "workspace:*",
     "@turnkey/sdk-types": "workspace:*",
     "@turnkey/wallet-stamper": "workspace:*",
-    "buffer": "6.0.3",
     "cross-fetch": "3.2.0"
-  },
-  "devDependencies": {
-    "glob": "14.0.9"
   },
   "engines": {
     "node": ">=20.19.0"

@@ -49,8 +49,7 @@
   "dependencies": {
     "cross-fetch": "3.2.0",
     "@turnkey/api-key-stamper": "workspace:*",
-    "@turnkey/encoding": "workspace:*",
-    "@turnkey/webauthn-stamper": "workspace:*"
+    "@turnkey/encoding": "workspace:*"
   },
   "engines": {
     "node": ">=18.0.0"
