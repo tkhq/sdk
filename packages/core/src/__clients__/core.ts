@@ -5644,8 +5644,6 @@ export class TurnkeyClient {
   signWithApiKey = async (params: SignWithApiKeyParams): Promise<string> => {
     const { message, publicKey } = params;
 
-    let previousTemporaryKey: string | undefined;
-
     return withTurnkeyErrorHandling(
       async () => {
         if (!this.apiKeyStamper) {
@@ -5655,19 +5653,19 @@ export class TurnkeyClient {
           );
         }
 
-        previousTemporaryKey = this.apiKeyStamper.getTemporaryPublicKey();
-        this.apiKeyStamper.setTemporaryPublicKey(publicKey);
-
-        return await this.apiKeyStamper.sign(message, SignatureFormat.Raw);
+        // Pass the key into sign() so overlapping calls do not share the
+        // stamper's temporaryPublicKey. getPublicKey() prefers that value, and
+        // a call that finishes after another call has restored the previous key
+        // can leave the temporary key set for later requests.
+        return await this.apiKeyStamper.sign(
+          message,
+          SignatureFormat.Raw,
+          publicKey,
+        );
       },
       {
         errorMessage: "Failed to sign with API key",
         errorCode: TurnkeyErrorCodes.INTERNAL_ERROR,
-      },
-      {
-        finallyFn: async () => {
-          this.apiKeyStamper?.setTemporaryPublicKey(previousTemporaryKey);
-        },
       },
     );
   };
